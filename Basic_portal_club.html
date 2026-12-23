@@ -1,0 +1,2151 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BASIC · Banyumas Skating Club — Portal Klub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.577.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      --navy: #102547;
+      --navy2: #18355d;
+      --blue: #1879ed;
+      --pale: #edf5ff;
+      --orange: #ff9c42;
+      --ink: #172b49;
+      --muted: #687b96;
+      --line: #e3ebf4;
+      --bg: #f5f8fc;
+      --good: #15805d;
+      --danger: #bd4038;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(24, 121, 237, 0.08), transparent 42%),
+        radial-gradient(circle at 88% 82%, rgba(255, 156, 66, 0.09), transparent 40%),
+        var(--bg);
+      color: var(--ink);
+      font-family: "DM Sans", sans-serif;
+      min-height: 100vh;
+    }
+    button, input, select, textarea { font-family: "DM Sans", sans-serif; font-size: 14px; }
+    button { cursor: pointer; }
+    button:disabled { opacity: .55; cursor: not-allowed; }
+    a { color: inherit; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible {
+      outline: 3px solid var(--orange);
+      outline-offset: 2px;
+    }
+    .app { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 244px;
+      background: var(--navy);
+      color: #fff;
+      padding: 22px 14px;
+      flex: none;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 6px; }
+    .brand-logo-wrap {
+      width: 48px; height: 48px; border-radius: 12px;
+      background: #fff; display: grid; place-items: center;
+      padding: 3px; flex: none; overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    .brand-logo-wrap img, .brand-logo-wrap svg { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .brand strong { font: 800 22px "Outfit", sans-serif; letter-spacing: .04em; display: block; line-height: 1.05; }
+    .brand small { display: block; color: #a8c0df; font-size: 10px; line-height: 1.3; margin-top: 2px; }
+    .nav { display: grid; gap: 3px; }
+    .nav button {
+      border: 0; background: none; color: #bbcee8; text-align: left;
+      padding: 11px 13px; border-radius: 11px; display: flex;
+      align-items: center; gap: 11px; width: 100%; font-weight: 600;
+      transition: background .15s, color .15s;
+    }
+    .nav button:hover, .nav button.active { background: #24466e; color: #fff; }
+    .nav svg { width: 17px; height: 17px; flex: none; }
+    .side-note {
+      margin-top: auto; background: #1b3960; padding: 13px;
+      border-radius: 12px; font-size: 11px; line-height: 1.5; color: #c2d5ec;
+    }
+    .cloud-status {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11px; font-weight: 700; margin-top: 8px;
+      padding: 5px 9px; border-radius: 99px;
+      background: rgba(255,255,255,0.1); color: #e2eeff;
+    }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; display: inline-block; }
+    .status-dot.local { background: var(--orange); }
+    .main-wrap { min-width: 0; flex: 1; display: flex; flex-direction: column; }
+    .topbar {
+      height: 72px; background: #fff; border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 32px; gap: 15px; position: sticky; top: 0; z-index: 8;
+    }
+    .topbar h1 { font: 700 19px "Outfit", sans-serif; margin: 0; color: var(--navy); }
+    .top-actions { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; justify-content: flex-end; }
+    .active-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      border-radius: 99px; padding: 6px 11px;
+      background: #e6f7ef; color: var(--good);
+      font-size: 11px; font-weight: 800; letter-spacing: .04em;
+    }
+    .role-select {
+      padding: 8px 12px; border: 1px solid var(--line); border-radius: 9px;
+      background: white; color: var(--ink); font-weight: 700;
+    }
+    .content { max-width: 1260px; width: 100%; margin: 0 auto; padding: 28px 32px 80px; }
+    .hero {
+      background: linear-gradient(115deg, #102547 8%, #164885 70%, #1879ed 100%);
+      border-radius: 22px; color: #fff; padding: 34px; position: relative; overflow: hidden;
+      box-shadow: 0 12px 32px rgba(16, 37, 71, 0.14);
+    }
+    .hero:after {
+      content: ""; position: absolute; right: -40px; top: -60px;
+      width: 280px; height: 280px; border-radius: 50%;
+      border: 28px solid rgba(255,255,255,0.06); pointer-events: none;
+    }
+    .eyebrow {
+      font-size: 11px; text-transform: uppercase; letter-spacing: .14em;
+      font-weight: 800; color: #8ec4ff; display: inline-block;
+    }
+    .hero h2 { font: 800 clamp(26px, 4vw, 40px)/1.12 "Outfit", sans-serif; max-width: 650px; margin: 12px 0; }
+    .hero p { max-width: 620px; color: #d8e8fb; line-height: 1.6; margin: 0 0 22px; }
+    .btn {
+      border: 0; background: var(--blue); color: white; border-radius: 10px;
+      padding: 10px 15px; font-weight: 700; display: inline-flex;
+      align-items: center; justify-content: center; gap: 7px; min-height: 39px;
+      transition: filter .15s, transform .1s; text-decoration: none;
+    }
+    .btn:hover:not(:disabled) { filter: brightness(.93); }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn.secondary { background: #eaf3ff; color: #1767be; }
+    .btn.ghost { background: #fff; color: var(--navy); }
+    .btn.danger { background: #fff0ef; color: var(--danger); }
+    .btn.good { background: #e8f6ef; color: var(--good); }
+    .btn svg { width: 16px; height: 16px; }
+    .section-head {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      gap: 12px; margin: 28px 0 15px; flex-wrap: wrap;
+    }
+    .section-head h2 { font: 700 22px "Outfit", sans-serif; margin: 0; color: var(--navy); }
+    .section-head p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+    .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 15px; }
+    .card, .panel {
+      background: #fff; border: 1px solid var(--line); border-radius: 16px;
+      padding: 20px; box-shadow: 0 4px 18px rgba(22, 51, 92, 0.03);
+    }
+    .stat-label { color: var(--muted); font-size: 12px; font-weight: 700; }
+    .stat-value { font: 800 30px "Outfit", sans-serif; margin: 8px 0 4px; color: var(--navy); }
+    .stat-foot { font-size: 11px; color: var(--muted); }
+    .iconbox {
+      width: 36px; height: 36px; background: var(--pale); color: var(--blue);
+      border-radius: 10px; display: grid; place-items: center; margin-bottom: 13px;
+    }
+    .iconbox svg { width: 18px; height: 18px; }
+    .columns { display: grid; grid-template-columns: 1.45fr 1fr; gap: 16px; }
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .notice {
+      border-left: 4px solid var(--orange); background: #fff9f1;
+      padding: 13px 16px; border-radius: 10px; color: #6e532d;
+      font-size: 13px; line-height: 1.55; margin: 16px 0;
+    }
+    .notice.blue { border-color: var(--blue); background: #eef6ff; color: #244a75; }
+    .notice.green { border-color: var(--good); background: #ecf9f3; color: #145e45; }
+    .module-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .module-link {
+      border: 1px solid var(--line); background: #fff; text-align: left;
+      border-radius: 13px; padding: 15px 16px; display: flex;
+      align-items: center; justify-content: space-between; gap: 10px;
+      color: var(--ink); font-weight: 700; transition: border-color .15s, color .15s;
+    }
+    .module-link-left { display: flex; align-items: center; gap: 10px; }
+    .module-link:hover { border-color: var(--blue); color: var(--blue); }
+    .module-link svg { width: 18px; height: 18px; color: var(--blue); }
+    .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 15px; }
+    .input, .select, .textarea {
+      width: 100%; border: 1px solid #cedaea; border-radius: 9px;
+      padding: 10px 12px; background: #fff; color: var(--ink); min-height: 40px;
+    }
+    .textarea { min-height: 82px; resize: vertical; }
+    .toolbar .input { max-width: 280px; }
+    .toolbar .select { max-width: 210px; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .field { display: grid; gap: 6px; }
+    .field label { font-size: 12px; font-weight: 700; color: #445d7a; }
+    .full { grid-column: 1 / -1; }
+    .form-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+    .table-wrap { overflow-x: auto; background: white; border: 1px solid var(--line); border-radius: 15px; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; min-width: 640px; }
+    th {
+      background: #f7faff; color: #647894; font-size: 11px;
+      text-transform: uppercase; letter-spacing: .06em; font-weight: 800;
+    }
+    th, td { padding: 13px 15px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+    tr:last-child td { border-bottom: 0; }
+    .tag {
+      display: inline-block; background: #e8f6ef; color: var(--good);
+      padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 800;
+    }
+    .tag.warn { background: #fff0dc; color: #a66516; }
+    .tag.gray { background: #eff2f6; color: #5b6f86; }
+    .tag.blue { background: #eaf3ff; color: #1767be; }
+    .row-actions { display: flex; gap: 5px; flex-wrap: wrap; }
+    .row-actions button {
+      border: 0; background: #edf5ff; color: #176ac4;
+      border-radius: 7px; padding: 6px 9px; font-weight: 700; font-size: 12px;
+    }
+    .row-actions button.danger { background: #fff0ef; color: var(--danger); }
+    .row-actions button.good { background: #e8f6ef; color: var(--good); }
+    .muted { color: var(--muted); }
+    .small { font-size: 12px; }
+    .empty { text-align: center; padding: 36px 20px; color: var(--muted); }
+    .empty svg { display: block; margin: 0 auto 10px; color: #91a8c1; width: 30px; height: 30px; }
+    .profile-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .profile-card { display: flex; flex-direction: column; gap: 12px; }
+    .profile { display: flex; align-items: flex-start; gap: 12px; }
+    .avatar {
+      width: 44px; height: 44px; border-radius: 12px; background: #e9f3ff;
+      color: var(--blue); display: grid; place-items: center; font-weight: 800;
+      font-family: "Outfit", sans-serif; flex: none; font-size: 13px;
+    }
+    .privacy {
+      background: #eaf2fb; border: 1px solid #cbdced; padding: 16px 18px;
+      border-radius: 14px; margin-top: 24px; line-height: 1.55; font-size: 12px; color: #2b4566;
+    }
+    .preview { max-width: 240px; max-height: 180px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); display: none; margin-top: 10px; }
+    .camera-box { background: #f2f6fb; padding: 15px; border-radius: 12px; border: 1px dashed #c1d4eb; }
+    .camera-box video { width: 100%; max-width: 320px; border-radius: 10px; display: none; margin: 10px 0; }
+    .camera-box .btn { margin: 6px 6px 6px 0; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(12, 30, 57, 0.72);
+      z-index: 40; display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 18px; padding: 24px;
+      max-width: 460px; width: 100%; box-shadow: 0 22px 70px rgba(0,0,0,0.28);
+      max-height: 92vh; overflow-y: auto;
+    }
+    .modal h2, .modal h3 { font: 700 21px "Outfit", sans-serif; margin: 0 0 10px; color: var(--navy); }
+    .toast {
+      position: fixed; bottom: 22px; right: 22px; background: var(--navy);
+      color: white; padding: 13px 18px; border-radius: 11px;
+      box-shadow: 0 10px 32px rgba(0,0,0,0.22); z-index: 60; display: none;
+      max-width: 360px; font-size: 13px; font-weight: 600;
+    }
+    .toast.error { background: var(--danger); }
+    .toast.good { background: var(--good); }
+    .mobile-nav { display: none; }
+    .logo-preview { width: 84px; height: 84px; object-fit: contain; border: 1px solid var(--line); border-radius: 14px; padding: 6px; background: #fff; margin-top: 8px; }
+    .checkrow { display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .checkrow input { width: 17px; height: 17px; }
+    .kicker { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--blue); }
+    #portal-app[hidden], #entry-screen[hidden] { display: none !important; }
+    .entry-screen {
+      min-height: 100vh; display: grid; place-items: center; padding: 24px;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255, 156, 66, 0.18), transparent 36%),
+        linear-gradient(135deg, #0d203e 0%, #174c8c 65%, #1879ed 100%);
+    }
+    .entry-panel {
+      width: min(560px, 100%); background: #fff; border-radius: 22px;
+      padding: 36px; box-shadow: 0 24px 70px rgba(7, 26, 57, 0.35);
+    }
+    .entry-header { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+    .entry-logo { width: 58px; height: 58px; flex: none; border-radius: 14px; overflow: hidden; background: var(--pale); display: grid; place-items: center; }
+    .entry-logo img, .entry-logo svg { width: 100%; height: 100%; object-fit: contain; }
+    .entry-panel h1 { font: 800 clamp(24px, 4.5vw, 34px)/1.15 "Outfit", sans-serif; margin: 6px 0 8px; color: var(--navy); }
+    .entry-panel p { color: var(--muted); line-height: 1.55; margin: 0; }
+    .entry-links { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 22px 0; }
+    .entry-choice {
+      border: 1px solid var(--line); background: #fff; text-align: left;
+      padding: 18px; border-radius: 14px; font-weight: 800; color: var(--navy);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      transition: all .15s;
+    }
+    .entry-choice:hover { border-color: var(--blue); background: var(--pale); color: var(--blue); }
+    .entry-form { display: grid; gap: 12px; margin-top: 18px; }
+    .entry-form h2 { font: 700 20px "Outfit", sans-serif; margin: 0; color: var(--navy); }
+    .entry-form[hidden], .entry-links[hidden] { display: none !important; }
+    .entry-error { color: var(--danger); font-weight: 700; font-size: 13px; min-height: 18px; }
+    .entry-back { border: 0; background: transparent; color: var(--blue); font-weight: 700; text-align: left; padding: 2px 0; width: max-content; }
+    .board-list { display: grid; gap: 9px; }
+    .board-entry {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px;
+      background: #fbfdff;
+    }
+    .gallery-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
+    .gallery-card { padding: 0; overflow: hidden; }
+    .gallery-card img { width: 100%; height: 175px; object-fit: cover; display: block; background: #eaf1f8; }
+    .gallery-info { padding: 15px; }
+    .gallery-info h3 { font: 700 16px "Outfit", sans-serif; margin: 8px 0 5px; color: var(--navy); }
+    .gallery-info p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .gallery-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 12px 0 0; }
+    .gallery-viewer {
+      position: fixed; inset: 0; z-index: 50; background: rgba(12, 30, 57, 0.92);
+      display: none; align-items: center; justify-content: center; padding: 28px;
+    }
+    .gallery-viewer.open { display: flex; }
+    .gallery-viewer-inner { max-width: min(880px, 100%); max-height: 100%; color: white; text-align: center; }
+    .gallery-viewer img { max-width: 100%; max-height: 74vh; object-fit: contain; border-radius: 12px; background: #11223d; }
+    .gallery-viewer p { margin: 12px 0 0; font-size: 14px; }
+    .gallery-close { position: absolute; right: 20px; top: 20px; }
+    .chart-box { background: #fbfdff; border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-top: 15px; }
+    @media (max-width: 1020px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .module-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sidebar { width: 214px; }
+      .content { padding: 22px; }
+    }
+    @media (max-width: 760px) {
+      .app { display: block; }
+      .sidebar { display: none; }
+      .topbar { padding: 12px 16px; height: auto; min-height: 64px; }
+      .topbar h1 { font-size: 16px; }
+      .active-pill { display: none; }
+      .content { padding: 18px 14px 96px; }
+      .hero { padding: 24px; }
+      .columns, .split, .profile-grid { grid-template-columns: 1fr; }
+      .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .mobile-nav {
+        display: flex; position: fixed; bottom: 0; left: 0; right: 0;
+        background: var(--navy); overflow-x: auto; z-index: 20;
+        padding: 8px 6px; gap: 4px; box-shadow: 0 -5px 20px rgba(0,0,0,0.18);
+      }
+      .mobile-nav button {
+        flex: none; background: none; color: #c5d7ee; border: 0;
+        border-radius: 9px; padding: 7px 11px; font-size: 10px; font-weight: 700;
+        display: grid; justify-items: center; gap: 3px; min-width: 64px;
+      }
+      .mobile-nav button.active { background: #28517f; color: white; }
+      .mobile-nav svg { width: 17px; height: 17px; }
+    }
+    @media (max-width: 520px) {
+      .grid, .module-list, .form-grid, .entry-links, .gallery-grid { grid-template-columns: 1fr; }
+      .entry-panel { padding: 24px 20px; }
+      .top-actions { gap: 6px; }
+      .role-select { max-width: 145px; font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Layar Masuk / Login -->
+  <section id="entry-screen" class="entry-screen" aria-labelledby="entry-title">
+    <div class="entry-panel">
+      <div class="entry-header">
+        <div id="entry-logo-slot" class="entry-logo"></div>
+        <div>
+          <span class="eyebrow" style="color:#1879ed">BASIC · Banyumas Skating Club</span>
+          <div class="small muted">Effort, Hardwork and Champions</div>
+        </div>
+      </div>
+      <h1 id="entry-title">Selamat datang di portal klub BASIC</h1>
+      <p>Pilih jenis akses untuk membuka portal klub Banyumas Skating Club.</p>
+
+      <nav id="entry-choices" class="entry-links" aria-label="Pilih akses portal">
+        <button id="admin-entry" type="button" class="entry-choice">
+          <span>Admin / Pelatih</span><i data-lucide="arrow-right"></i>
+        </button>
+        <button id="guardian-entry" type="button" class="entry-choice">
+          <span>Wali Atlet</span><i data-lucide="arrow-right"></i>
+        </button>
+      </nav>
+
+      <form id="admin-entry-form" class="entry-form" hidden>
+        <button type="button" class="entry-back" data-entry-back>← Kembali</button>
+        <h2>Masuk Admin</h2>
+        <div class="field">
+          <label for="admin-access-name">Nama admin</label>
+          <input id="admin-access-name" class="input" autocomplete="off" required placeholder="Masukkan nama admin">
+        </div>
+        <div id="admin-pin-field" class="field" hidden>
+          <label for="admin-access-pin">PIN / Kata sandi admin</label>
+          <input id="admin-access-pin" class="input" type="password" autocomplete="off" placeholder="Masukkan PIN admin">
+        </div>
+        <button type="submit" class="btn">Masuk sebagai Admin</button>
+        <div id="admin-entry-error" class="entry-error" role="alert" aria-live="polite"></div>
+      </form>
+
+      <form id="guardian-entry-form" class="entry-form" hidden>
+        <button type="button" class="entry-back" data-entry-back>← Kembali</button>
+        <h2>Masuk Wali Atlet</h2>
+        <div class="field">
+          <label for="guardian-person-name">Nama lengkap orang tua/wali terdaftar</label>
+          <input id="guardian-person-name" class="input" required maxlength="100" autocomplete="off" placeholder="Sesuai data atlet yang didaftarkan admin">
+        </div>
+        <div class="field">
+          <label for="guardian-access-name">Anak yang terhubung</label>
+          <select id="guardian-access-name" class="select" required>
+            <option value="">Memuat daftar atlet…</option>
+          </select>
+        </div>
+        <button type="submit" class="btn">Masuk sebagai Wali Atlet</button>
+        <div id="guardian-entry-error" class="entry-error" role="alert" aria-live="polite"></div>
+      </form>
+
+      <p class="small" style="margin-top:18px;border-top:1px solid var(--line);padding-top:12px;">
+        <span id="entry-storage-badge">Memeriksa koneksi Google Drive…</span>
+      </p>
+    </div>
+  </section>
+
+  <!-- Aplikasi Utama -->
+  <div id="portal-app" class="app" hidden>
+    <aside class="sidebar">
+      <div class="brand">
+        <div id="brand-logo-slot" class="brand-logo-wrap"></div>
+        <div>
+          <strong>BASIC</strong>
+          <small>Effort, Hardwork and Champions</small>
+        </div>
+      </div>
+      <nav id="desktop-nav" class="nav" aria-label="Navigasi utama"></nav>
+      <div class="side-note">
+        <strong>Banyumas Skating Club</strong><br>
+        GOR Satria Purwokerto<br>
+        Senin & Jumat 15:30 · Sabtu 08:00 WIB
+        <div id="cloud-status-pill" class="cloud-status">
+          <span class="status-dot local"></span> Lokal
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <h1 id="page-title">Beranda klub</h1>
+        <div class="top-actions">
+          <span class="active-pill"><span class="status-dot"></span> PORTAL AKTIF</span>
+          <label for="role-switch" id="role-switch-label" class="small muted">Mode</label>
+          <select id="role-switch" class="role-select" aria-label="Mode kerja">
+            <option value="admin">Admin</option>
+            <option value="coach">Pelatih (Coach Ari)</option>
+          </select>
+          <button type="button" id="back-to-entry" class="btn secondary">Keluar</button>
+        </div>
+      </header>
+      <main id="main-content" class="content"></main>
+      <nav id="mobile-nav" class="mobile-nav" aria-label="Navigasi ponsel"></nav>
+    </div>
+  </div>
+
+  <!-- Toast Notifikasi -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Lightbox Galeri / Selfie -->
+  <div id="gallery-viewer" class="gallery-viewer" role="dialog" aria-modal="true" aria-label="Pratinjau foto">
+    <div class="gallery-viewer-inner">
+      <button id="gallery-close" type="button" class="btn ghost gallery-close" aria-label="Tutup pratinjau">Tutup ✕</button>
+      <img id="gallery-large" alt="Foto diperbesar">
+      <p id="gallery-caption"></p>
+    </div>
+  </div>
+
+  <!-- Modal Konfirmasi Kustom -->
+  <div id="confirm-overlay" class="modal-backdrop" role="presentation">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+      <h2 id="confirm-title">Konfirmasi</h2>
+      <p id="confirm-message" class="muted" style="line-height:1.55;"></p>
+      <div class="form-actions">
+        <button id="confirm-yes" type="button" class="btn danger">Ya, lanjutkan</button>
+        <button id="confirm-no" type="button" class="btn secondary">Batal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Form Pembayaran SPP -->
+  <div id="fee-modal" class="modal-backdrop" role="presentation">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="fee-modal-title">
+      <h2 id="fee-modal-title">Catat Pembayaran SPP</h2>
+      <form id="fee-modal-form">
+        <input type="hidden" id="fm-athlete">
+        <div class="form-grid">
+          <div class="field">
+            <label for="fm-period">Periode (YYYY-MM)</label>
+            <input id="fm-period" class="input" type="month" required>
+          </div>
+          <div class="field">
+            <label for="fm-date">Tanggal bayar</label>
+            <input id="fm-date" class="input" type="date" required>
+          </div>
+          <div class="field">
+            <label for="fm-amount">Nominal (Rp)</label>
+            <input id="fm-amount" class="input" type="number" min="0" required>
+          </div>
+          <div class="field">
+            <label for="fm-status">Status</label>
+            <select id="fm-status" class="select">
+              <option value="Lunas">Lunas</option>
+              <option value="Belum bayar">Belum bayar</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label for="fm-method">Metode pembayaran</label>
+            <select id="fm-method" class="select">
+              <option value="Transfer BRI">Transfer BRI</option>
+              <option value="Tunai">Tunai</option>
+              <option value="QRIS / E-Wallet">QRIS / E-Wallet</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label for="fm-note">Keterangan (opsional)</label>
+            <input id="fm-note" class="input" type="text" maxlength="140" placeholder="Misal: lunas via transfer">
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn">Simpan Pembayaran</button>
+          <button type="button" id="fm-cancel" class="btn secondary">Batal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module">
+    // =========================================================================
+    // KONFIGURASI GOOGLE DRIVE (Google Apps Script Web App)
+    // Tempelkan URL Web App dari script.google.com akun Rizalarianto0607@gmail.com
+    // =========================================================================
+    const GDRIVE_API_URL = "TEMPEL_URL_APPS_SCRIPT_DI_SINI";
+
+    // SVG Emblem Kustom BASIC (Tajam & Mandiri)
+    const BASIC_LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Logo BASIC Banyumas Skating Club">
+      <defs>
+        <linearGradient id="bgG" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#102547"/>
+          <stop offset="100%" stop-color="#1879ed"/>
+        </linearGradient>
+      </defs>
+      <rect width="120" height="120" rx="26" fill="url(#bgG)"/>
+      <circle cx="60" cy="48" r="24" fill="none" stroke="#ff9c42" stroke-width="5.5"/>
+      <circle cx="60" cy="48" r="7.5" fill="#fff"/>
+      <path d="M60 24 L60 40.5 M60 55.5 L60 72 M36 48 L52.5 48 M67.5 48 L84 48" stroke="#ff9c42" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M43 31 L54 42 M66 54 L77 65 M77 31 L66 42 M54 54 L43 65" stroke="#8ec4ff" stroke-width="2.5" stroke-linecap="round"/>
+      <text x="60" y="99" text-anchor="middle" fill="#ffffff" font-family="Outfit, Arial, sans-serif" font-weight="800" font-size="25" letter-spacing="2">BASIC</text>
+    </svg>`;
+
+    const STORAGE_KEY = "basic_portal_klub_records_v1";
+    let cloudMode = false;
+
+    // Konstanta & Data Bawaan Klub
+    const athleteGroups = [["Pemula", "Pemula"], ["Standart", "Standart"], ["Speeds", "Speeds"]];
+    const defaultPositions = ["Ketua", "Wakil Ketua", "Sekretaris", "Bendahara", "Koordinator Pelatih", "Pelatih", "Seksi Pembinaan", "Seksi Perlengkapan", "Seksi Humas"];
+    const defaultClub = {
+      profile: "Banyumas Skating Club (BASIC) adalah komunitas latihan sepatu roda yang mendukung perkembangan atlet dan kebersamaan keluarga.",
+      contact: "Kontak klub: hubungi admin melalui WhatsApp resmi.",
+      whatsapp: "",
+      location: "Lintasan Sepatu Roda GOR Satria Purwokerto",
+      rules: "Datang tepat waktu, gunakan perlengkapan keselamatan, dan saling menghormati.",
+      reportAccess: false,
+      logo: "",
+      adminName: "Rizal",
+      adminPin: ""
+    };
+    const baseSchedules = [
+      { day: "Senin", time: "15:30 WIB", location: defaultClub.location, group: "Semua kelompok", status: "Jadwal resmi" },
+      { day: "Jumat", time: "15:30 WIB", location: defaultClub.location, group: "Semua kelompok", status: "Jadwal resmi" },
+      { day: "Sabtu", time: "08:00 WIB", location: defaultClub.location, group: "Semua kelompok", status: "Jadwal resmi" }
+    ];
+    const baseAchievements = [
+      {
+        id: "pub-2019-kutim",
+        year: "2019",
+        event: "Piala Bupati Kutai Timur Open",
+        category: "Klub",
+        athlete: "—",
+        rank: "Peringkat ketiga; 1 medali emas dan 1 medali perak",
+        label: "Prestasi terdokumentasi dari sumber publik, perlu verifikasi admin",
+        source: "Sumber publik; admin dapat memverifikasi dokumen asli dan menandai status terverifikasi."
+      }
+    ];
+    const galleryExamples = [
+      { id: "ex-1", category: "Latihan", title: "Latihan bersama", description: "Ilustrasi kegiatan latihan · foto stok, bukan dokumentasi resmi BASIC.", src: "https://images.pexels.com/photos/40431257/pexels-photo-40431257.jpeg", alt: "Atlet sepatu roda berlatih bersama" },
+      { id: "ex-2", category: "Prestasi", title: "Semangat kompetisi", description: "Ilustrasi perlombaan · foto stok, bukan dokumentasi resmi BASIC.", src: "https://images.pexels.com/photos/39996227/pexels-photo-39996227.jpeg", alt: "Atlet sepatu roda berlomba di lintasan" },
+      { id: "ex-3", category: "Latihan", title: "Latihan teknik", description: "Ilustrasi latihan keterampilan · foto stok, bukan dokumentasi resmi BASIC.", src: "https://images.pexels.com/photos/36520951/pexels-photo-36520951.jpeg", alt: "Latihan teknik sepatu roda" }
+    ];
+    const navItems = [
+      ["home", "Beranda", "house"],
+      ["dashboard", "Dashboard", "layout-dashboard"],
+      ["club", "Informasi klub", "info"],
+      ["athletes", "Atlet", "users"],
+      ["achievements", "Prestasi", "trophy"],
+      ["schedule", "Jadwal", "calendar-days"],
+      ["fees", "SPP", "wallet"],
+      ["attendance", "Presensi", "camera"],
+      ["vision", "Visi & misi", "heart-handshake"],
+      ["times", "Pengambilan waktu", "timer"],
+      ["reports", "Raport", "clipboard-list"],
+      ["settings", "Pengaturan", "settings"]
+    ];
+
+    // State Aplikasi
+    let records = [];
+    let athletes = [];
+    let club = { ...defaultClub };
+    let ready = false;
+    let role = "admin";
+    let page = "home";
+    let guardianId = null;
+    let guardianPersonName = "";
+    let accessGranted = false;
+    let adminVerified = false;
+    let search = "";
+    let filter = "all";
+    let galleryFilter = "semua";
+    let sessionOpen = false;
+    let photoDataUrl = "";
+    let cameraStream = null;
+    let activeCoachName = "Coach Ari";
+
+    // Helper Umum
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&", "<": "<", ">": ">", '"': """, "'": "'" }[c]));
+    const today = () => new Date().toISOString().slice(0, 10);
+    const month = () => today().slice(0, 7);
+    const icon = name => `<i data-lucide="${name}"></i>`;
+    const badge = (s, kind = "") => `<span class="tag ${kind}">${esc(s)}</span>`;
+    const heading = (title, desc = "", action = "") => `<div class="section-head"><div><h2>${title}</h2><p>${desc}</p></div>${action}</div>`;
+    const field = (id, label, value = "", type = "text", extra = "") => `<div class="field"><label for="${id}">${label}</label><input class="input" id="${id}" type="${type}" value="${esc(value)}" ${extra}></div>`;
+    const area = (id, label, value = "") => `<div class="field full"><label for="${id}">${label}</label><textarea class="textarea" id="${id}">${esc(value)}</textarea></div>`;
+    const selectField = (id, label, options, chosen = "") => `<div class="field"><label for="${id}">${label}</label><select id="${id}" class="select">${options.map(([v, t]) => `<option value="${esc(v)}" ${v === chosen ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></div>`;
+    const rupiah = n => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(n) || 0);
+    const fmtDate = s => {
+      if (!s) return "—";
+      const d = new Date(s + "T00:00:00");
+      return isNaN(d) ? "—" : d.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+    };
+    const val = id => $(id)?.value?.trim() || "";
+    const parsePayload = s => { try { return typeof s === "string" ? JSON.parse(s) : (s || {}); } catch { return {}; } };
+    const items = type => records.filter(r => r.record_type === type).map(r => ({ raw: r, ...parsePayload(r.payload) }));
+    const latest = (type, key, value) => items(type).filter(x => x[key] === value).at(-1);
+    const athleteGroup = a => athleteGroups.some(([v]) => v === a?.group) ? a.group : "Pemula";
+    const athleteLabel = id => {
+      const a = athletes.find(x => x.id === id);
+      return a ? `${esc(a.name)} · ${esc(athleteGroup(a))}` : "Atlet tidak tersedia";
+    };
+    const athleteOptions = (list = athletes) => list.map(a => [a.id, `${a.name} · ${athleteGroup(a)}`]);
+    const currentAthlete = () => athletes.find(a => a.id === guardianId);
+    const allowAthlete = id => role !== "guardian" || id === guardianId;
+    const waNumber = s => {
+      let n = String(s || "").replace(/[\s().-]/g, "");
+      if (n.startsWith("+")) n = n.slice(1);
+      if (n.startsWith("0")) n = "62" + n.slice(1);
+      return /^[1-9]\d{7,14}$/.test(n) ? n : "";
+    };
+    const waLink = () => {
+      const n = waNumber(club.whatsapp);
+      return n ? `<a class="btn secondary" href="https://wa.me/${n}" target="_blank" rel="noopener noreferrer">Buka chat WhatsApp ${icon("external-link")}</a>` : "";
+    };
+
+    function notify(msg, type = "info") {
+      const el = $("toast");
+      el.textContent = msg;
+      el.className = "toast" + (type === "error" ? " error" : type === "good" ? " good" : "");
+      el.style.display = "block";
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.style.display = "none", 4200);
+    }
+
+    function confirmAction(message, fn) {
+      $("confirm-message").textContent = message;
+      $("confirm-overlay").classList.add("open");
+      $("confirm-yes").onclick = () => { $("confirm-overlay").classList.remove("open"); fn(); };
+    }
+    $("confirm-no").onclick = () => $("confirm-overlay").classList.remove("open");
+
+    function renderLogos() {
+      const markup = club.logo
+        ? `<img src="${esc(club.logo)}" alt="Logo BASIC Banyumas Skating Club">`
+        : BASIC_LOGO_SVG;
+      if ($("brand-logo-slot")) $("brand-logo-slot").innerHTML = markup;
+      if ($("entry-logo-slot")) $("entry-logo-slot").innerHTML = markup;
+    }
+
+    function table(headers, rows) {
+      return rows.length
+        ? `<div class="table-wrap"><table><thead><tr>${headers.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`
+        : `<div class="panel empty">${icon("inbox")}Belum ada data yang tersedia.</div>`;
+    }
+
+    function syncDerivedState() {
+      athletes = items("athlete").map(x => ({
+        id: x.athlete_id || x.raw.id,
+        name: x.name || "",
+        gender: x.gender || "Perempuan",
+        group: x.group || "Pemula",
+        number: x.number || "",
+        guardianName: x.guardianName || "",
+        school: x.school || "",
+        grade: x.grade || "",
+        birthPlace: x.birthPlace || "",
+        birthDate: x.birthDate || ""
+      })).filter(a => a.id && a.name);
+
+      const savedClub = latest("club", "key", "identity");
+      club = { ...defaultClub, ...(savedClub || {}) };
+      if (!club.adminName) club.adminName = "Rizal";
+      renderLogos();
+
+      if ($("admin-pin-field")) {
+        $("admin-pin-field").hidden = !club.adminPin;
+        $("admin-access-pin").required = !!club.adminPin;
+      }
+
+      if (guardianId && !athletes.some(a => a.id === guardianId && a.guardianName?.trim().toLocaleLowerCase("id-ID") === guardianPersonName.toLocaleLowerCase("id-ID"))) {
+        guardianId = null;
+        if (role === "guardian") exitPortal();
+      }
+      updateGuardianChoices();
+      updateStorageBadge();
+    }
+
+    function updateStorageBadge() {
+      const txt = cloudMode ? "Cloud Tersinkron (Google Drive)" : "Penyimpanan Lokal Aktif";
+      const cls = cloudMode ? "status-dot" : "status-dot local";
+      if ($("cloud-status-pill")) $("cloud-status-pill").innerHTML = `<span class="${cls}"></span> ${txt}`;
+      if ($("entry-storage-badge")) $("entry-storage-badge").innerHTML = `<span class="${cls}" style="margin-right:6px;"></span> ${txt}`;
+    }
+
+    // =========================================================================
+    // PENYIMPANAN: GOOGLE DRIVE (APPS SCRIPT) + CACHE LOCALSTORAGE
+    // =========================================================================
+    function loadLocal() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        records = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(records)) records = [];
+      } catch {
+        records = [];
+      }
+      ready = true;
+      syncDerivedState();
+      if (accessGranted) render();
+    }
+
+    function persistLocal() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      } catch (e) {
+        notify("Penyimpanan lokal penuh. Hapus foto berukuran besar atau backup data.", "error");
+      }
+    }
+
+    async function syncToGDrive() {
+      if (!GDRIVE_API_URL || GDRIVE_API_URL.includes("TEMPEL_URL")) return false;
+      try {
+        const res = await fetch(GDRIVE_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(records)
+        });
+        if (res.ok) {
+          cloudMode = true;
+          updateStorageBadge();
+          return true;
+        }
+        return false;
+      } catch (err) {
+        console.error("Gagal sinkron ke Google Drive:", err);
+        return false;
+      }
+    }
+
+    async function initData() {
+      loadLocal(); // Muat cache cepat dari browser dulu
+      if (GDRIVE_API_URL && !GDRIVE_API_URL.includes("TEMPEL_URL")) {
+        try {
+          const res = await fetch(GDRIVE_API_URL);
+          const data = await res.json();
+          if (Array.isArray(data)) {
+            records = data;
+            persistLocal();
+            cloudMode = true;
+          }
+        } catch (err) {
+          cloudMode = false;
+        }
+      }
+      ready = true;
+      syncDerivedState();
+      if (accessGranted) render();
+    }
+
+    async function saveRecord(type, athleteId, payload, button = null, existing = null) {
+      if (["club", "board", "fee", "fee_config", "coach", "achievement", "gallery"].includes(type) && role !== "admin") {
+        notify("Hanya admin dapat mengubah data ini.", "error");
+        return false;
+      }
+      if (type === "report" && role !== "coach") {
+        notify("Hanya pelatih dapat mengisi atau mengubah raport.", "error");
+        return false;
+      }
+      if (button) {
+        button.disabled = true;
+        button.dataset.old = button.textContent;
+        button.textContent = "Menyimpan…";
+      }
+      const id = existing?.id || `${type}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      const row = {
+        id,
+        record_type: type,
+        athlete_id: athleteId || "",
+        payload: JSON.stringify(payload),
+        created_at: existing?.created_at || new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      };
+      try {
+        const idx = records.findIndex(r => r.id === id);
+        if (idx >= 0) records[idx] = row; else records.push(row);
+        persistLocal();
+        syncDerivedState();
+        const synced = await syncToGDrive();
+        notify(synced ? "Data tersimpan ke Google Drive." : "Data tersimpan lokal.", "good");
+        return true;
+      } catch {
+        notify("Gagal menyimpan data. Periksa koneksi Anda.", "error");
+        return false;
+      } finally {
+        if (button) {
+          button.disabled = false;
+          button.textContent = button.dataset.old;
+        }
+      }
+    }
+
+    async function deleteRecord(raw, button = null) {
+      if (!raw || role === "guardian") return notify("Akses ditolak.", "error");
+      if (button) button.disabled = true;
+      try {
+        records = records.filter(r => r.id !== raw.id);
+        persistLocal();
+        syncDerivedState();
+        await syncToGDrive();
+        notify("Data berhasil dihapus.", "good");
+        render();
+      } catch {
+        notify("Gagal menghapus data.", "error");
+      } finally {
+        if (button) button.disabled = false;
+      }
+    }
+
+    // Kompresi Gambar ke Data URL (Canvas)
+    function compressImageFile(file, maxWidth = 360, quality = 0.65) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const c = document.createElement("canvas");
+            c.width = Math.round(img.width * scale);
+            c.height = Math.round(img.height * scale);
+            c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+            resolve(c.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // Helper Pengurus (Integer berurutan stabil)
+    function orderedBoard() {
+      const list = items("board").map((x, idx) => ({ ...x, _idx: idx }));
+      return list.sort((a, b) => Number(a.order ?? a._idx) - Number(b.order ?? b._idx));
+    }
+    function boardListHtml(editable = false) {
+      const list = orderedBoard();
+      const shown = list.length ? list : defaultPositions.map((position, i) => ({ position, name: "Belum ditetapkan admin", order: i }));
+      return `<div class="board-list">${shown.map((x, i) => `
+        <div class="board-entry">
+          <div><strong>${i + 1}. ${esc(x.position)}</strong><br><span class="small muted">${esc(x.name)}</span></div>
+          ${editable && x.raw ? `
+            <div class="row-actions">
+              <button type="button" data-board-move="${esc(x.raw.id)}" data-dir="-1" ${i === 0 ? "disabled" : ""} aria-label="Naikkan">↑</button>
+              <button type="button" data-board-move="${esc(x.raw.id)}" data-dir="1" ${i === list.length - 1 ? "disabled" : ""} aria-label="Turunkan">↓</button>
+              <button type="button" data-board-edit="${esc(x.raw.id)}">Ubah</button>
+              <button type="button" class="danger" data-board-delete="${esc(x.raw.id)}">Hapus</button>
+            </div>` : ""}
+        </div>`).join("")}</div>`;
+    }
+
+    function feeConfig() {
+      return {
+        amount: 150000,
+        instruction: "Transfer BRI ke rekening atas nama Asep Jaenudin: 682501015740538",
+        ...(latest("fee_config", "key", "main") || {})
+      };
+    }
+    function feeFor(athleteId, period) {
+      const saved = items("fee").filter(x => x.athlete_id === athleteId && x.period === period).at(-1);
+      return saved || { athlete_id: athleteId, period, paid: false, status: "Belum bayar", date: "", amount: feeConfig().amount, method: "", note: "" };
+    }
+    function paymentRows(id) {
+      return items("fee").filter(x => x.athlete_id === id && (x.paid === true || x.status === "Lunas"))
+        .sort((a, b) => String(a.date || a.period).localeCompare(String(b.date || b.period)));
+    }
+    function reportRows(id) {
+      return items("report").filter(x => x.athlete_id === id && x.published)
+        .sort((a, b) => String(a.date || a.period || a.raw.created_at).localeCompare(String(b.date || b.period || b.raw.created_at)));
+    }
+
+    // Navigasi & Render
+    function renderNav() {
+      const visible = navItems.filter(([k]) => role !== "guardian" || !["dashboard", "achievements", "schedule", "times", "settings"].includes(k));
+      const html = visible.map(([k, t, i]) => `<button type="button" class="${page === k ? "active" : ""}" data-page="${k}">${icon(i)}<span>${t}</span></button>`).join("");
+      $("desktop-nav").innerHTML = html;
+      $("mobile-nav").innerHTML = html;
+      document.querySelectorAll("[data-page]").forEach(b => b.onclick = () => navigate(b.dataset.page));
+    }
+
+    function navigate(p) {
+      if (!accessGranted) return;
+      if (role === "guardian" && ["dashboard", "achievements", "schedule", "times", "settings"].includes(p)) p = "home";
+      page = p; search = ""; filter = "all"; stopCamera();
+      render();
+    }
+
+    function render() {
+      if (!ready || !accessGranted) return;
+      if (role === "guardian" && (!guardianId || !["home", "club", "athletes", "fees", "attendance", "vision", "reports"].includes(page))) page = "home";
+      $("role-switch").hidden = role === "guardian";
+      $("role-switch-label").hidden = role === "guardian";
+      renderNav();
+      $("page-title").textContent = navItems.find(x => x[0] === page)?.[1] || "Beranda";
+      $("main-content").innerHTML = ({
+        home: homePage, dashboard: dashboardPage, club: clubPage, athletes: athletePage,
+        achievements: achievementPage, schedule: schedulePage, fees: feePage,
+        attendance: attendancePage, vision: visionPage, times: timesPage,
+        reports: reportPage, settings: settingsPage
+      }[page] || homePage)();
+      bindPage();
+      lucide.createIcons();
+    }
+
+    function privacyNote() {
+      return `<aside class="privacy"><strong>Privasi & Keamanan Data Klub</strong><br>Foto selfie presensi, catatan kehadiran, visi-misi wali, dan raport adalah data internal terbatas milik Banyumas Skating Club (BASIC). Pastikan telah memperoleh persetujuan orang tua/wali sebelum mengunggah foto atau dokumentasi atlet.</aside>`;
+    }
+
+    function statsCards() {
+      const attendsToday = items("attendance").filter(x => x.date === today()).length;
+      const paidCount = athletes.filter(a => feeFor(a.id, month()).paid).length;
+      const sppRatio = `${paidCount}/${athletes.length}`;
+      return `
+        <div class="grid">
+          <div class="card"><div class="iconbox">${icon("users")}</div><div class="stat-label">Atlet aktif</div><div class="stat-value">${athletes.length}</div><div class="stat-foot">Terdaftar di klub</div></div>
+          <div class="card"><div class="iconbox">${icon("user-check")}</div><div class="stat-label">Presensi hari ini</div><div class="stat-value">${attendsToday}</div><div class="stat-foot">${fmtDate(today())}</div></div>
+          <div class="card"><div class="iconbox">${icon("wallet")}</div><div class="stat-label">SPP bulan berjalan</div><div class="stat-value">${sppRatio}</div><div class="stat-foot">Periode ${month()}</div></div>
+          <div class="card"><div class="iconbox">${icon("timer")}</div><div class="stat-label">Evaluasi berikutnya</div><div class="stat-value">3 bln</div><div class="stat-foot">Siklus pengambilan waktu</div></div>
+        </div>`;
+    }
+
+    // 1. Beranda
+    function homePage() {
+      if (role === "guardian") {
+        const a = currentAthlete();
+        if (!a) return `<div class="notice">Data atlet tidak ditemukan. Silakan masuk kembali.</div>`;
+        const f = feeFor(a.id, month());
+        const attCount = items("attendance").filter(x => x.athlete_id === a.id).length;
+        const pubReports = reportRows(a.id).length;
+        return `
+          <section class="hero">
+            <span class="eyebrow">Portal Wali Atlet · BASIC</span>
+            <h2>Halo, wali ${esc(a.name)}</h2>
+            <p>Pantau perkembangan latihan ${esc(a.name)} dalam satu tempat. Nomor atlet <strong>${esc(a.number)}</strong> · kelompok <strong>${esc(athleteGroup(a))}</strong>.</p>
+          </section>
+          ${heading(`Ringkasan ${esc(a.name)}`, "Informasi terbaru khusus atlet yang terhubung.")}
+          <div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+            <div class="card">
+              <div class="stat-label">SPP bulan ini</div>
+              <div class="stat-value" style="font-size:22px;color:${f.paid ? "var(--good)" : "#a66516"}">${f.paid ? "Lunas" : "Belum bayar"}</div>
+              <button class="btn secondary" data-go="fees">Lihat SPP</button>
+            </div>
+            <div class="card">
+              <div class="stat-label">Catatan presensi</div>
+              <div class="stat-value">${attCount}</div>
+              <button class="btn secondary" data-go="attendance">Lihat presensi</button>
+            </div>
+            <div class="card">
+              <div class="stat-label">Raport terbit</div>
+              <div class="stat-value">${club.reportAccess ? pubReports : "Terkunci"}</div>
+              <button class="btn secondary" data-go="reports">Lihat raport</button>
+            </div>
+          </div>
+          ${heading("Akses Cepat", "Kelola profil dan dukungan untuk atlet Anda.")}
+          <div class="module-list">
+            <button class="module-link" data-go="athletes"><span class="module-link-left">${icon("user")} Profil atlet</span>${icon("arrow-right")}</button>
+            <button class="module-link" data-go="club"><span class="module-link-left">${icon("info")} Informasi klub</span>${icon("arrow-right")}</button>
+            <button class="module-link" data-go="vision"><span class="module-link-left">${icon("heart-handshake")} Visi & misi wali</span>${icon("arrow-right")}</button>
+          </div>
+          ${privacyNote()}`;
+      }
+      return `
+        <section class="hero">
+          <span class="eyebrow">Banyumas Skating Club · Portal Resmi</span>
+          <h2>Melaju bersama. Bertumbuh bersama.</h2>
+          <p>Kelola operasional latihan, presensi, pembayaran SPP, evaluasi waktu, dan raport atlet sepatu roda dengan rapi dan terintegrasi.</p>
+          <button class="btn ghost" data-go="dashboard">Buka Dashboard ${icon("arrow-right")}</button>
+        </section>
+        <div class="notice blue">Jadwal latihan resmi: <strong>Senin 15:30 WIB · Jumat 15:30 WIB · Sabtu 08:00 WIB</strong> · Lokasi: <strong>${esc(club.location)}</strong> · Motto: <em>Effort, Hardwork and Champions</em>.</div>
+        ${heading("Klub dalam angka", "Ringkasan operasional terkini.")}
+        ${statsCards()}
+        ${heading("Modul Portal", "Pilih modul yang ingin dikelola.")}
+        <div class="module-list">
+          ${navItems.filter(([k]) => !["home", "dashboard", "settings"].includes(k)).map(([k, t, i]) =>
+            `<button class="module-link" data-go="${k}"><span class="module-link-left">${icon(i)} ${t}</span>${icon("arrow-right")}</button>`
+          ).join("")}
+        </div>
+        ${privacyNote()}`;
+    }
+
+    // 2. Dashboard
+    function dashboardPage() {
+      const missingReports = Math.max(0, athletes.length - new Set(items("report").map(x => x.athlete_id)).size);
+      const customPhotos = items("gallery");
+      const allPhotos = [...customPhotos, ...galleryExamples].filter(x => galleryFilter === "semua" || x.category === galleryFilter);
+      return `
+        ${heading("Dashboard Operasional", "Ringkasan aktivitas Banyumas Skating Club.")}
+        ${statsCards()}
+        <div class="columns" style="margin-top:16px;">
+          <div class="panel">
+            <h3>Informasi Klub</h3>
+            <p class="small"><strong>Lokasi:</strong> ${esc(club.location)}</p>
+            <p class="small"><strong>WhatsApp:</strong> ${club.whatsapp ? esc(club.whatsapp) : "Belum diatur"} ${waLink()}</p>
+            <p class="small"><strong>Pengurus terdaftar:</strong> ${items("board").length} orang</p>
+            <button class="btn secondary" data-go="club">Lihat informasi klub</button>
+          </div>
+          <div class="panel">
+            <h3>Prioritas Hari Ini</h3>
+            <p class="small muted">Raport menunggu diisi: <strong>${missingReports} atlet</strong></p>
+            <p class="small muted">Sesi presensi: ${sessionOpen ? badge("Dibuka") : badge("Belum dibuka", "warn")}</p>
+            <div class="form-actions">
+              <button class="btn" data-go="attendance">Kelola presensi ${icon("arrow-right")}</button>
+              ${athletes.length === 0 && role === "admin" ? `<button class="btn secondary" data-go="athletes">Tambah atlet pertama</button>` : ""}
+            </div>
+          </div>
+        </div>
+        ${heading("Galeri Dokumentasi", "Foto prestasi dan kegiatan latihan klub.")}
+        <section class="panel">
+          <div class="toolbar">
+            <label for="gallery-filter" class="small"><strong>Filter:</strong></label>
+            <select id="gallery-filter" class="select">
+              <option value="semua" ${galleryFilter === "semua" ? "selected" : ""}>Semua foto</option>
+              <option value="Prestasi" ${galleryFilter === "Prestasi" ? "selected" : ""}>Prestasi</option>
+              <option value="Latihan" ${galleryFilter === "Latihan" ? "selected" : ""}>Latihan</option>
+            </select>
+            ${role === "admin" ? `<button type="button" id="gallery-add-toggle" class="btn secondary">${icon("plus")} Tambah foto</button>` : ""}
+          </div>
+          ${role === "admin" ? `
+            <form id="gallery-form" hidden style="margin-bottom:16px;padding:15px;background:#f7faff;border-radius:12px;border:1px solid var(--line);">
+              <div class="form-grid">
+                ${field("gallery-title", "Judul foto", "", "text", "required maxlength=80")}
+                ${selectField("gallery-category", "Kategori", [["Prestasi", "Prestasi"], ["Latihan", "Latihan"]])}
+                <div class="field full">
+                  <label for="gallery-file">Pilih foto (akan dikompresi otomatis)</label>
+                  <input id="gallery-file" class="input" type="file" accept="image/*" required>
+                </div>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn">Simpan ke galeri</button>
+              </div>
+            </form>` : ""}
+          <div class="gallery-grid">
+            ${allPhotos.map((x, i) => `
+              <article class="card gallery-card">
+                <img src="${esc(x.src)}" alt="${esc(x.alt || x.title)}" loading="lazy">
+                <div class="gallery-info">
+                  ${badge(x.category, x.raw ? "blue" : "gray")}
+                  <h3>${esc(x.title)}</h3>
+                  <p>${esc(x.description || (x.raw ? "Dokumentasi klub BASIC." : "Ilustrasi kegiatan."))}</p>
+                  <div class="gallery-actions">
+                    <button type="button" class="btn secondary" data-gallery-view="${i}">Lihat</button>
+                    ${x.raw && role === "admin" ? `<button type="button" class="btn danger" data-delete="${esc(x.raw.id)}">Hapus</button>` : ""}
+                  </div>
+                </div>
+              </article>`).join("") || `<p class="muted small">Belum ada foto di kategori ini.</p>`}
+          </div>
+        </section>
+        ${privacyNote()}`;
+    }
+
+    // 3. Informasi Klub
+    function clubPage() {
+      return `
+        ${heading("Informasi Klub", "Profil resmi dan susunan kepengurusan BASIC.")}
+        <div class="split">
+          <div class="panel">
+            <span class="kicker">Tentang BASIC</span>
+            <h3 style="margin:6px 0 10px;font-family:'Outfit',sans-serif;">Banyumas Skating Club</h3>
+            <p style="line-height:1.6;">${esc(club.profile)}</p>
+            <p class="small"><strong>Motto:</strong> Effort, Hardwork and Champions</p>
+            <p class="small"><strong>Kontak umum:</strong><br>${esc(club.contact)}</p>
+            <p class="small"><strong>WhatsApp klub:</strong><br>${club.whatsapp ? esc(club.whatsapp) : "Belum diatur"}</p>
+            ${waLink()}
+            <p class="small" style="margin-top:14px;"><strong>Lokasi latihan:</strong><br>${esc(club.location)}</p>
+          </div>
+          <div class="panel">
+            <span class="kicker">Organisasi</span>
+            <h3 style="margin:6px 0 12px;font-family:'Outfit',sans-serif;">Susunan Kepengurusan</h3>
+            ${boardListHtml(false)}
+            <h3 style="margin:18px 0 6px;font-family:'Outfit',sans-serif;">Aturan Klub</h3>
+            <p class="small" style="line-height:1.6;">${esc(club.rules)}</p>
+          </div>
+        </div>
+        ${role === "admin" ? `<div class="notice blue">Admin dapat mengubah profil, nomor WhatsApp, lokasi, dan susunan kepengurusan di halaman Pengaturan. <button class="btn secondary" data-go="settings" style="margin-left:8px;">Buka Pengaturan</button></div>` : ""}
+        ${privacyNote()}`;
+    }
+
+    // 4. Atlet
+    function athletePage() {
+      if (role === "guardian") {
+        const a = currentAthlete();
+        if (!a) return `<div class="notice">Atlet tidak ditemukan.</div>`;
+        return `
+          ${heading("Profil Atlet", "Informasi anak Anda yang terhubung.")}
+          <div class="panel">
+            <div class="profile">
+              <div class="avatar">${esc(a.number.slice(0, 4) || "AT")}</div>
+              <div>
+                <strong style="font-size:17px;">${esc(a.name)}</strong><br>
+                <span class="small muted">Nomor ${esc(a.number)} · ${esc(athleteGroup(a))} · ${esc(a.gender)}</span><br>
+                <span class="small muted">Orang tua/wali: <strong>${esc(a.guardianName)}</strong></span>
+              </div>
+            </div>
+          </div>
+          <form id="child-profile-form" class="panel" style="margin-top:16px;">
+            <h3 style="margin-top:0;">Edit Profil Anak</h3>
+            <p class="small muted">Nama atlet, nama orang tua/wali, dan kelompok latihan hanya dapat diubah oleh Admin.</p>
+            <div class="form-grid">
+              ${field("child-school", "Nama sekolah", a.school, "text", "required maxlength=120")}
+              ${field("child-grade", "Kelas", a.grade, "text", "required maxlength=30")}
+              ${field("child-birth-place", "Tempat lahir", a.birthPlace, "text", "required maxlength=100")}
+              ${field("child-birth-date", "Tanggal lahir", a.birthDate, "date", "required")}
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn">Simpan Perubahan</button>
+              <button type="button" id="child-profile-cancel" class="btn secondary">Batal</button>
+            </div>
+          </form>`;
+      }
+      const shown = athletes.filter(a => `${a.name} ${a.group} ${a.gender} ${a.number}`.toLowerCase().includes(search.toLowerCase()));
+      return `
+        ${heading("Database Atlet", "Kelola data atlet aktif dan orang tua/wali yang terhubung.")}
+        <div class="toolbar">
+          <input id="athlete-search" class="input" placeholder="Cari nama, nomor, kelompok..." value="${esc(search)}">
+        </div>
+        ${role === "admin" ? `
+          <form id="athlete-form" class="panel" style="margin-bottom:18px;">
+            <h3 id="athlete-form-title" style="margin-top:0;">Tambah Atlet Baru</h3>
+            <input type="hidden" id="edit-athlete-id">
+            <div class="form-grid">
+              ${field("new-athlete-name", "Nama atlet *", "", "text", "required maxlength=100")}
+              ${field("new-athlete-number", "Nomor atlet *", "", "text", "required maxlength=30 placeholder='B-001'")}
+              ${field("new-athlete-guardian", "Nama lengkap orang tua/wali *", "", "text", "required maxlength=100")}
+              ${selectField("new-athlete-gender", "Kategori", [["Perempuan", "Perempuan"], ["Laki-laki", "Laki-laki"]])}
+              ${selectField("new-athlete-group", "Kelompok latihan", athleteGroups)}
+              ${field("new-athlete-school", "Sekolah (opsional)", "", "text", "maxlength=120")}
+              ${field("new-athlete-grade", "Kelas (opsional)", "", "text", "maxlength=30")}
+              ${field("new-athlete-bplace", "Tempat lahir (opsional)", "", "text", "maxlength=100")}
+              ${field("new-athlete-bdate", "Tanggal lahir (opsional)", "", "date")}
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn" id="athlete-submit-btn">Tambah Atlet</button>
+              <button type="button" class="btn secondary" id="athlete-cancel-btn" hidden>Batal Ubah</button>
+            </div>
+          </form>` : ""}
+        <div class="profile-grid">
+          ${shown.map(a => `
+            <div class="card profile-card">
+              <div class="profile">
+                <div class="avatar">${esc(a.number.slice(0, 4) || "AT")}</div>
+                <div style="min-width:0;flex:1;">
+                  <strong>${esc(a.name)}</strong>
+                  <div class="small muted">${esc(a.number)} · ${esc(athleteGroup(a))} · ${esc(a.gender)}</div>
+                  <div class="small muted">Wali: <strong>${esc(a.guardianName || "Belum diisi")}</strong></div>
+                  <div class="small muted">Sekolah: ${esc(a.school || "—")} · Kelas: ${esc(a.grade || "—")}</div>
+                  <div class="small muted">Lahir: ${esc(a.birthPlace || "—")}, ${fmtDate(a.birthDate)}</div>
+                </div>
+              </div>
+              ${role === "admin" ? `
+                <div class="row-actions" style="border-top:1px solid var(--line);padding-top:10px;">
+                  <button type="button" data-athlete-edit="${esc(a.id)}">Ubah</button>
+                  <button type="button" class="danger" data-athlete-delete="${esc(a.id)}">Hapus</button>
+                </div>` : ""}
+            </div>`).join("") || `<div class="panel empty full">${icon("users")}Belum ada atlet terdaftar. Tambahkan atlet pertama melalui formulir di atas.</div>`}
+        </div>`;
+    }
+
+    // 5. Prestasi
+    function achievementPage() {
+      const manual = items("achievement");
+      const verifiedPublic = items("achievement_verify").map(x => x.target_id);
+      const pubRows = baseAchievements.map(x => ({
+        ...x,
+        verified: verifiedPublic.includes(x.id),
+        label: verifiedPublic.includes(x.id) ? "Terverifikasi Admin" : x.label
+      }));
+      const all = [...pubRows, ...manual];
+      const shown = all.filter(x =>
+        (filter === "all" || (filter === "public" && !x.raw) || (filter === "manual" && !!x.raw)) &&
+        [x.year, x.event, x.category, x.athlete, x.rank, x.label, x.source].join(" ").toLowerCase().includes(search.toLowerCase())
+      );
+      return `
+        ${heading("Prestasi Klub", "Catatan kejuaraan dan pencapaian atlet BASIC.", role === "admin" ? `<button class="btn" data-form="achievement">${icon("plus")} Tambah Prestasi</button>` : "")}
+        <div class="toolbar">
+          <input id="ach-search" class="input" placeholder="Cari tahun, kejuaraan, medali..." value="${esc(search)}">
+          <select id="ach-filter" class="select">
+            <option value="all" ${filter === "all" ? "selected" : ""}>Semua catatan</option>
+            <option value="public" ${filter === "public" ? "selected" : ""}>Sumber publik</option>
+            <option value="manual" ${filter === "manual" ? "selected" : ""}>Entri manual</option>
+          </select>
+        </div>
+        ${table(["Tahun", "Kejuaraan", "Kategori", "Atlet / Tim", "Peringkat / Medali", "Status", "Sumber / Verifikasi", "Tindakan"],
+          shown.map(x => `
+            <tr>
+              <td>${esc(x.year)}</td>
+              <td><strong>${esc(x.event)}</strong></td>
+              <td>${esc(x.category || "—")}</td>
+              <td>${esc(x.athlete || "—")}</td>
+              <td>${esc(x.rank)}</td>
+              <td>${badge(x.label || "Terverifikasi Admin", (x.verified || x.verifiedManual) ? "" : "warn")}</td>
+              <td class="small muted">${esc(x.source || "—")}</td>
+              <td>
+                ${role === "admin" ? `<div class="row-actions">
+                  ${x.raw ? `<button data-edit="achievement:${esc(x.raw.id)}">Ubah</button><button class="danger" data-delete="${esc(x.raw.id)}">Hapus</button>` : (!x.verified ? `<button class="good" data-verify-pub="${esc(x.id)}">Verifikasi</button>` : `<span class="small muted">✓</span>`)}
+                </div>` : `<span class="small muted">—</span>`}
+              </td>
+            </tr>`)
+        )}
+        <div id="editor-mount"></div>`;
+    }
+
+    // 6. Jadwal
+    function schedulePage() {
+      const overrides = items("schedule");
+      const all = baseSchedules.map(s => {
+        const ov = overrides.filter(o => o.day === s.day).at(-1);
+        return ov ? { ...s, ...ov } : { ...s, location: club.location };
+      });
+      const extra = overrides.filter(o => !baseSchedules.some(s => s.day === o.day));
+      const combined = [...all, ...extra].filter(x => filter === "all" || x.group === filter || x.group === "Semua kelompok");
+      return `
+        ${heading("Jadwal Latihan", "Jadwal resmi latihan Banyumas Skating Club.", role !== "guardian" ? `<button class="btn" data-form="schedule">${icon("plus")} Tambah / Ubah Jadwal</button>` : "")}
+        <div class="toolbar">
+          <select id="filter-group" class="select">
+            <option value="all" ${filter === "all" ? "selected" : ""}>Semua kelompok</option>
+            <option value="Pemula" ${filter === "Pemula" ? "selected" : ""}>Pemula</option>
+            <option value="Standart" ${filter === "Standart" ? "selected" : ""}>Standart</option>
+            <option value="Speeds" ${filter === "Speeds" ? "selected" : ""}>Speeds</option>
+          </select>
+        </div>
+        ${table(["Hari", "Jam", "Lokasi", "Kelompok", "Status", "Tindakan"],
+          combined.map(x => `
+            <tr>
+              <td><strong>${esc(x.day)}</strong>${x.date ? `<br><span class="small muted">${fmtDate(x.date)}</span>` : ""}</td>
+              <td>${esc(x.time)}</td>
+              <td>${esc(x.location)}</td>
+              <td>${esc(x.group)}</td>
+              <td>${badge(x.status || "Jadwal resmi", x.raw ? "blue" : "")}</td>
+              <td>${x.raw && role !== "guardian" ? `<div class="row-actions"><button data-edit="schedule:${esc(x.raw.id)}">Ubah</button><button class="danger" data-delete="${esc(x.raw.id)}">Hapus</button></div>` : `<span class="small muted">Jadwal bawaan</span>`}</td>
+            </tr>`)
+        )}
+        <div id="editor-mount"></div>`;
+    }
+
+    // 7. SPP
+    function feePage() {
+      const cfg = feeConfig();
+      const visible = role === "guardian" ? athletes.filter(a => a.id === guardianId) : athletes;
+      const gHistory = role === "guardian" ? paymentRows(guardianId) : [];
+      return `
+        ${heading("SPP Atlet", "Pengaturan nominal, status bulanan, dan riwayat pembayaran.")}
+        <div class="notice blue">Nominal SPP klub: <strong>${rupiah(cfg.amount)} / bulan</strong>.</div>
+        <div class="panel">
+          <strong>Petunjuk Pembayaran</strong>
+          <p style="margin:6px 0 12px;">${esc(cfg.instruction)}</p>
+          <button id="copy-account" type="button" class="btn secondary">${icon("copy")} Salin nomor rekening (682501015740538)</button>
+        </div>
+        ${role === "admin" ? `
+          <form id="fee-config-form" class="panel" style="margin-top:16px;">
+            <h3 style="margin-top:0;">Pengaturan SPP</h3>
+            <div class="form-grid">
+              ${field("fee-amount", "Nominal bulanan (Rp)", cfg.amount, "number", "required min=1")}
+              ${area("fee-instruction", "Instruksi pembayaran", cfg.instruction)}
+            </div>
+            <div class="form-actions"><button type="submit" class="btn">Simpan Pengaturan SPP</button></div>
+          </form>` : ""}
+        ${heading("Status Bulan Berjalan", `Periode ${month()}`)}
+        ${table(["Atlet", "Nominal", "Tanggal bayar", "Metode", "Status", "Tindakan"],
+          visible.map(a => {
+            const f = feeFor(a.id, month());
+            return `
+              <tr>
+                <td>${athleteLabel(a.id)}</td>
+                <td>${rupiah(f.amount || cfg.amount)}</td>
+                <td>${fmtDate(f.date)}</td>
+                <td>${esc(f.method || "—")}</td>
+                <td>${badge(f.paid ? "Lunas" : "Belum bayar", f.paid ? "" : "warn")}</td>
+                <td>${role === "admin" ? `<button type="button" class="btn secondary" data-open-fee="${esc(a.id)}">Catat / Ubah</button>` : "—"}</td>
+              </tr>`;
+          })
+        )}
+        ${heading("Riwayat Pembayaran SPP", role === "guardian" ? "Seluruh pembayaran tersimpan untuk anak Anda." : "Pilih atlet untuk melihat riwayat pembayaran lengkap.")}
+        ${role === "admin" ? `
+          <div class="toolbar">
+            <select id="history-athlete" class="select">
+              <option value="">Pilih atlet</option>
+              ${athleteOptions().map(([id, label]) => `<option value="${esc(id)}">${esc(label)}</option>`).join("")}
+            </select>
+          </div>
+          <div id="admin-payment-history" class="panel small muted">Pilih atlet untuk melihat riwayat pembayaran.</div>` : `
+          <div class="panel">
+            ${gHistory.length ? `
+              ${table(["Tanggal", "Periode", "Nominal", "Status", "Metode", "Keterangan"], gHistory.map(x => `
+                <tr><td>${fmtDate(x.date)}</td><td>${esc(x.period)}</td><td>${rupiah(x.amount)}</td><td>${badge(x.status || "Lunas")}</td><td>${esc(x.method || "—")}</td><td>${esc(x.note || "—")}</td></tr>`))}
+              <div class="form-actions" style="align-items:center;justify-content:space-between;">
+                <span class="small muted">Total (${gHistory.length} transaksi): <strong>${rupiah(gHistory.reduce((n, x) => n + (Number(x.amount) || 0), 0))}</strong></span>
+                <button id="print-fees" type="button" class="btn">${icon("download")} Unduh semua rincian SPP (PDF)</button>
+              </div>` : `<p class="empty">Belum ada riwayat pembayaran tersimpan untuk atlet ini.</p>`}
+          </div>`}
+        ${privacyNote()}`;
+    }
+
+    // 8. Presensi
+    function attendancePage() {
+      const rows = items("attendance").filter(x => allowAthlete(x.athlete_id)).sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
+      const choices = role === "guardian" ? athletes.filter(a => a.id === guardianId) : athletes;
+      return `
+        ${heading("Presensi Atlet", "Catat kehadiran latihan beserta verifikasi selfie.", role !== "guardian" ? `<button id="session-toggle" type="button" class="btn secondary">${sessionOpen ? "Tutup Sesi" : "Buka Sesi Presensi"}</button>` : "")}
+        ${!choices.length ? `<div class="notice">Belum ada atlet terdaftar. Tambahkan atlet terlebih dahulu di menu <strong>Atlet</strong>.</div>` : `
+        <div class="split">
+          <form id="attendance-form" class="panel">
+            <h3 style="margin-top:0;">Kirim Presensi</h3>
+            <div class="form-grid">
+              ${selectField("att-athlete", "Nama atlet", athleteOptions(choices), choices[0]?.id || "")}
+              ${field("att-date", "Tanggal", today(), "date", "required")}
+              ${field("att-time", "Waktu", new Date().toTimeString().slice(0, 5), "time", "required")}
+              ${selectField("att-status", "Status", [["Hadir", "Hadir"], ["Izin", "Izin"], ["Sakit", "Sakit"]])}
+            </div>
+            <div class="camera-box" style="margin-top:15px;">
+              <label class="checkrow"><input id="photo-consent" type="checkbox"> Saya/wali menyetujui penggunaan foto selfie untuk verifikasi presensi klub</label>
+              <video id="camera-video" autoplay playsinline muted></video>
+              <div>
+                <button type="button" id="start-camera" class="btn secondary">${icon("camera")} Aktifkan Kamera</button>
+                <button type="button" id="capture-photo" class="btn good" style="display:none;">Ambil Foto</button>
+              </div>
+              <div style="margin-top:8px;">
+                <label for="photo-upload" class="small"><strong>Atau unggah foto dari perangkat</strong></label>
+                <input id="photo-upload" type="file" accept="image/*" class="input" style="margin-top:4px;">
+              </div>
+              <img id="photo-preview" class="preview" alt="Pratinjau selfie presensi">
+            </div>
+            <div class="form-actions"><button type="submit" class="btn">Kirim Presensi</button></div>
+          </form>
+          <div class="panel">
+            <h3 style="margin-top:0;">Status Sesi</h3>
+            <p>${role === "guardian" ? "Wali dapat mengirim presensi untuk atlet terhubung." : sessionOpen ? badge("Sesi dibuka") : badge("Sesi belum dibuka", "warn")}</p>
+            <p class="small muted">Foto selfie dikompresi otomatis (~320px) agar ringan dan tersimpan bersama catatan presensi sehingga Admin/Pelatih dapat meninjau bukti kehadiran langsung dari tabel riwayat.</p>
+          </div>
+        </div>`}
+        ${heading("Riwayat Presensi", "Daftar kehadiran yang telah tercatat.")}
+        ${table(["Atlet", "Tanggal", "Waktu", "Status", "Bukti Selfie", "Tindakan"],
+          rows.map(x => `
+            <tr>
+              <td>${athleteLabel(x.athlete_id)}</td>
+              <td>${fmtDate(x.date)}</td>
+              <td>${esc(x.time)}</td>
+              <td>${badge(x.status, x.status === "Hadir" ? "" : "warn")}</td>
+              <td>${x.photo ? `<button type="button" class="btn secondary" style="padding:6px 10px;min-height:32px;font-size:12px;" data-view-selfie="${esc(x.raw.id)}">Lihat Selfie</button>` : `<span class="small muted">—</span>`}</td>
+              <td>${role !== "guardian" ? `<button type="button" class="btn danger" style="padding:6px 10px;min-height:32px;font-size:12px;" data-delete="${esc(x.raw.id)}">Hapus</button>` : "—"}</td>
+            </tr>`)
+        )}`;
+    }
+
+    // 9. Visi & Misi
+    function visionPage() {
+      const list = items("vision");
+      if (role === "guardian") {
+        const own = list.filter(x => x.athlete_id === guardianId).at(-1);
+        return `
+          ${heading("Visi & Misi Wali", "Bagikan harapan dan dukungan Anda untuk perkembangan atlet bersama pelatih.")}
+          <form id="vision-form" class="panel">
+            <div class="form-grid">
+              ${area("vision-text", "Visi", own?.vision || "")}
+              ${area("mission-text", "Misi", own?.mission || "")}
+              ${area("hope-text", "Harapan", own?.hope || "")}
+              ${area("support-text", "Dukungan yang dapat diberikan", own?.support || "")}
+              ${area("coach-note", "Catatan untuk pelatih", own?.note || "")}
+            </div>
+            <div class="form-actions">
+              <button type="submit" name="draft" class="btn secondary">Simpan Draft</button>
+              <button type="submit" name="sent" class="btn">Kirim ke Pelatih</button>
+            </div>
+            <p class="small muted">Status saat ini: ${own ? badge(own.status, own.status === "Draft" ? "gray" : "") : "Belum diisi"}</p>
+          </form>
+          ${privacyNote()}`;
+      }
+      return `
+        ${heading("Visi & Misi Wali Atlet", "Masukan dan dukungan orang tua/wali untuk pelatih.")}
+        ${table(["Atlet", "Status", "Visi", "Misi", "Harapan", "Dukungan", "Catatan"],
+          list.map(x => `<tr><td>${athleteLabel(x.athlete_id)}</td><td>${badge(x.status, x.status === "Draft" ? "gray" : "")}</td><td>${esc(x.vision)}</td><td>${esc(x.mission)}</td><td>${esc(x.hope)}</td><td>${esc(x.support)}</td><td>${esc(x.note)}</td></tr>`)
+        )}
+        ${privacyNote()}`;
+    }
+
+    // 10. Pengambilan Waktu
+    function timesPage() {
+      const list = items("time").sort((a, b) => String(a.date || "").localeCompare(String(b.date || "")));
+      const shown = list.filter(x => filter === "all" || x.athlete_id === filter);
+      let trendHtml = "";
+      if (filter !== "all" && shown.length >= 2) {
+        const vals = shown.map(x => Number(x.time)).filter(n => !isNaN(n) && n > 0);
+        if (vals.length >= 2) {
+          const diff = (vals[vals.length - 1] - vals[0]).toFixed(2);
+          const minV = Math.min(...vals), maxV = Math.max(...vals), span = maxV - minV || 1;
+          const pts = vals.map((v, i) => {
+            const x = 30 + (i / (vals.length - 1)) * 540;
+            const y = 115 - ((v - minV) / span) * 85;
+            return `${x},${y}`;
+          }).join(" ");
+          trendHtml = `
+            <div class="chart-box">
+              <strong>Tren Catatan Waktu (${Number(diff) <= 0 ? `Lebih cepat ${Math.abs(diff)} dtk` : `Selisih +${diff} dtk`})</strong>
+              <svg viewBox="0 0 600 140" style="width:100%;max-height:160px;margin-top:8px;">
+                <polyline fill="none" stroke="#1879ed" stroke-width="3" points="${pts}"/>
+                ${vals.map((v, i) => {
+                  const x = 30 + (i / (vals.length - 1)) * 540;
+                  const y = 115 - ((v - minV) / span) * 85;
+                  return `<circle cx="${x}" cy="${y}" r="5" fill="#ff9c42"/><text x="${x}" y="${y - 10}" text-anchor="middle" font-size="11" fill="#172b49">${v}s</text>`;
+                }).join("")}
+              </svg>
+            </div>`;
+        }
+      }
+      return `
+        ${heading("Pengambilan Waktu", "Evaluasi perkembangan atlet setiap tiga bulan.", athletes.length ? `<button class="btn" data-form="time">${icon("plus")} Tambah Evaluasi</button>` : "")}
+        ${!athletes.length ? `<div class="notice">Tambahkan atlet terlebih dahulu di menu <strong>Atlet</strong> untuk mulai mencatat waktu evaluasi.</div>` : ""}
+        <div class="toolbar">
+          <select id="time-filter" class="select">
+            <option value="all" ${filter === "all" ? "selected" : ""}>Semua atlet</option>
+            ${athletes.map(a => `<option value="${esc(a.id)}" ${filter === a.id ? "selected" : ""}>${esc(a.name)}</option>`).join("")}
+          </select>
+        </div>
+        ${table(["Periode / Tanggal", "Atlet", "Nomor Lomba", "Jarak", "Waktu", "Lokasi", "Pelatih", "Catatan", "Tindakan"],
+          shown.map(x => `
+            <tr>
+              <td><strong>${esc(x.period)}</strong><br><span class="small muted">${fmtDate(x.date)}</span></td>
+              <td>${athleteLabel(x.athlete_id)}</td>
+              <td>${esc(x.event)}</td>
+              <td>${esc(x.distance)} m</td>
+              <td><strong>${esc(x.time)} dtk</strong></td>
+              <td>${esc(x.location)}</td>
+              <td>${esc(x.coach)}</td>
+              <td class="small muted">${esc(x.note)}</td>
+              <td><div class="row-actions"><button data-edit="time:${esc(x.raw.id)}">Ubah</button><button class="danger" data-delete="${esc(x.raw.id)}">Hapus</button></div></td>
+            </tr>`)
+        )}
+        ${trendHtml}
+        <div id="editor-mount"></div>`;
+    }
+
+    // 11. Raport
+    function reportPage() {
+      const list = role === "guardian"
+        ? (club.reportAccess ? reportRows(guardianId) : [])
+        : items("report").sort((a, b) => String(b.date || b.period || b.raw.created_at).localeCompare(String(a.date || a.period || a.raw.created_at)));
+      return `
+        ${heading("Raport Atlet", role === "guardian" ? "Raport yang telah diterbitkan untuk anak Anda." : "Hanya Pelatih (Coach Ari) yang dapat mengisi atau menerbitkan raport.", role === "coach" && athletes.length ? `<button class="btn" data-form="report">${icon("plus")} Isi Raport</button>` : "")}
+        ${role === "guardian" && !club.reportAccess ? `<div class="notice">Akses lihat raport untuk wali belum diaktifkan oleh Admin.</div>` : table(
+          ["Atlet", "Periode", "Ringkasan", "Pelatih", "Status", "Tindakan"],
+          list.map(x => `
+            <tr>
+              <td>${athleteLabel(x.athlete_id)}</td>
+              <td>${esc(x.period)}</td>
+              <td class="small">${esc(x.summary || "—")}</td>
+              <td>${esc(x.coach || activeCoachName)}</td>
+              <td>${badge(x.published ? "Terbit" : "Draft", x.published ? "" : "gray")}</td>
+              <td>
+                ${role === "coach" ? `<div class="row-actions"><button data-edit="report:${esc(x.raw.id)}">Ubah</button><button class="danger" data-delete="${esc(x.raw.id)}">Hapus</button></div>`
+                  : role === "guardian" ? `<button type="button" class="btn secondary" data-pdf-report="${esc(x.raw.id)}">${icon("download")} PDF</button>` : "—"}
+              </td>
+            </tr>`)
+        )}
+        ${role === "guardian" && club.reportAccess && list.length ? `
+          <div class="form-actions">
+            <button id="print-all-reports" type="button" class="btn">${icon("download")} Unduh semua raport (PDF)</button>
+          </div>` : ""}
+        ${role === "admin" ? `<div class="notice blue">Untuk mengisi raport, beralih ke mode <strong>Pelatih (Coach Ari)</strong> pada dropdown di pojok kanan atas. Izin lihat wali dapat diaktifkan di menu <strong>Pengaturan</strong>.</div>` : ""}
+        <div id="editor-mount"></div>
+        ${privacyNote()}`;
+    }
+
+    // 12. Pengaturan
+    function settingsPage() {
+      if (role !== "admin") return homePage();
+      const coaches = ["Coach Ari", ...items("coach").map(x => x.name)];
+      return `
+        ${heading("Pengaturan Admin", "Identitas klub, pengurus, akses wali, dan pencadangan data.")}
+        <form id="club-form" class="panel">
+          <h3 style="margin-top:0;">Identitas Klub</h3>
+          <div class="form-grid">
+            ${area("club-profile", "Profil klub", club.profile)}
+            ${field("club-contact", "Kontak umum", club.contact)}
+            ${field("club-whatsapp", "Nomor WhatsApp klub (mis. +6281234567890)", club.whatsapp, "tel")}
+            ${field("club-location", "Lokasi latihan", club.location, "text", "required")}
+            ${area("club-rules", "Aturan klub", club.rules)}
+          </div>
+          <div class="form-actions"><button type="submit" class="btn">Simpan Identitas Klub</button></div>
+        </form>
+
+        <div class="panel" style="margin-top:16px;">
+          <h3 style="margin-top:0;">Susunan Kepengurusan Klub</h3>
+          ${boardListHtml(true)}
+          <form id="board-form" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line);">
+            <input type="hidden" id="board-record">
+            <div class="form-grid">
+              ${field("board-position", "Jabatan", "", "text", "required maxlength=80")}
+              ${field("board-name", "Nama pengurus", "", "text", "required maxlength=100")}
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn" id="board-submit">Tambah Pengurus</button>
+              <button type="button" class="btn secondary" id="board-cancel" hidden>Batal Ubah</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="split" style="margin-top:16px;">
+          <div class="panel">
+            <h3 style="margin-top:0;">Logo Klub</h3>
+            <p class="small muted">SVG kustom BASIC aktif sebagai default. Unggah gambar resmi untuk menggantinya.</p>
+            <input id="logo-upload" type="file" accept="image/*" class="input">
+            <div id="logo-holder" style="margin-top:10px;">
+              ${club.logo ? `<img class="logo-preview" src="${esc(club.logo)}" alt="Logo resmi BASIC">` : `<div class="logo-preview">${BASIC_LOGO_SVG}</div>`}
+            </div>
+            ${club.logo ? `<button type="button" id="logo-reset" class="btn secondary" style="margin-top:10px;">Gunakan Logo SVG Default</button>` : ""}
+          </div>
+          <div class="panel">
+            <h3 style="margin-top:0;">Daftar Pelatih</h3>
+            <p class="small muted">${coaches.map(esc).join(" · ")}</p>
+            <form id="coach-form" class="form-grid" style="margin-top:12px;">
+              ${field("coach-name", "Nama pelatih baru", "", "text", "required maxlength=60")}
+              <div class="field"><label> </label><button type="submit" class="btn">Tambah Pelatih</button></div>
+            </form>
+          </div>
+        </div>
+
+        <div class="split" style="margin-top:16px;">
+          <div class="panel">
+            <h3 style="margin-top:0;">Akses Raport Wali</h3>
+            <label class="checkrow"><input id="report-access" type="checkbox" ${club.reportAccess ? "checked" : ""}> Izinkan wali melihat & mengunduh raport yang diterbitkan</label>
+            <div class="form-actions"><button type="button" id="save-access" class="btn secondary">Simpan Izin Raport</button></div>
+          </div>
+          <form id="admin-access-form" class="panel">
+            <h3 style="margin-top:0;">Pengaturan Akses Admin</h3>
+            <div class="form-grid">
+              ${field("cfg-admin-name", "Nama login admin", club.adminName || "Rizal", "text", "required maxlength=50")}
+              ${field("cfg-admin-pin", "PIN / Kata sandi (kosongkan jika tidak dipakai)", club.adminPin || "", "password", "maxlength=30")}
+            </div>
+            <div class="form-actions"><button type="submit" class="btn secondary">Simpan Akses Admin</button></div>
+          </form>
+        </div>
+
+        <div class="panel" style="margin-top:16px;">
+          <h3 style="margin-top:0;">Backup, Restore & Kontrol Data</h3>
+          <p class="small muted">Total catatan tersimpan saat ini: <strong>${records.length}</strong> data.</p>
+          <div class="form-actions">
+            <button type="button" id="backup-json" class="btn secondary">${icon("download")} Ekspor Backup (.json)</button>
+            <label class="btn secondary" style="cursor:pointer;">${icon("upload")} Impor Backup (.json)<input id="restore-json" type="file" accept=".json,application/json" hidden></label>
+            <button type="button" id="delete-all" class="btn danger">${icon("trash-2")} Hapus Seluruh Data</button>
+          </div>
+        </div>`;
+    }
+
+    // Form Modal / Inline Editor
+    function showEditor(type, raw = null) {
+      const x = raw ? parsePayload(raw.payload) : {};
+      let title = "", body = "";
+      if (type === "achievement") {
+        title = "Prestasi";
+        body = `
+          ${field("f-year", "Tahun", x.year || new Date().getFullYear(), "number", "required min=1900 max=2100")}
+          ${field("f-event", "Kejuaraan", x.event || "", "text", "required")}
+          ${field("f-category", "Kategori", x.category || "")}
+          ${field("f-athlete", "Atlet / Tim", x.athlete || "")}
+          ${field("f-rank", "Peringkat / Medali", x.rank || "", "text", "required")}
+          ${area("f-source", "Sumber / Catatan verifikasi", x.source || "")}`;
+      } else if (type === "schedule") {
+        title = "Jadwal Latihan";
+        body = `
+          ${selectField("f-day", "Hari", [["Senin", "Senin"], ["Selasa", "Selasa"], ["Rabu", "Rabu"], ["Kamis", "Kamis"], ["Jumat", "Jumat"], ["Sabtu", "Sabtu"], ["Minggu", "Minggu"]], x.day || "Senin")}
+          ${field("f-date", "Tanggal (opsional)", x.date || "", "date")}
+          ${field("f-time", "Jam", x.time || "15:30 WIB", "text", "required")}
+          ${field("f-location", "Lokasi", x.location || club.location, "text", "required")}
+          ${selectField("f-group", "Kelompok", [["Semua kelompok", "Semua kelompok"], ...athleteGroups], x.group || "Semua kelompok")}`;
+      } else if (type === "time") {
+        title = "Evaluasi 3 Bulanan";
+        body = `
+          ${selectField("f-athlete", "Atlet", athleteOptions(), x.athlete_id || athletes[0]?.id || "")}
+          ${field("f-period", "Periode", x.period || `${new Date().getFullYear()}-Q4`, "text", "required")}
+          ${field("f-date", "Tanggal", x.date || today(), "date", "required")}
+          ${field("f-event", "Jenis lomba / nomor", x.event || "Sprint", "text", "required")}
+          ${field("f-distance", "Jarak (meter)", x.distance || "100", "number", "required min=1")}
+          ${field("f-time", "Waktu (detik)", x.time || "", "number", "required min=0.01 step=0.01")}
+          ${field("f-location", "Lokasi", x.location || club.location, "text", "required")}
+          ${field("f-coach", "Pelatih", x.coach || activeCoachName, "text", "required")}
+          ${area("f-note", "Catatan perkembangan", x.note || "")}`;
+      } else if (type === "report") {
+        title = "Raport Atlet";
+        body = `
+          ${selectField("f-athlete", "Atlet", athleteOptions(), x.athlete_id || athletes[0]?.id || "")}
+          ${field("f-period", "Periode", x.period || `${new Date().getFullYear()} Semester 2`, "text", "required")}
+          ${["teknik", "kecepatan", "stamina", "disiplin", "kehadiran", "sikap"].map(k =>
+            selectField("f-" + k, k[0].toUpperCase() + k.slice(1), [["Sangat baik", "Sangat baik"], ["Baik", "Baik"], ["Perlu latihan", "Perlu latihan"]], x[k] || "Baik")
+          ).join("")}
+          ${area("f-summary", "Ringkasan penilaian", x.summary || "")}
+          ${area("f-note", "Catatan pelatih", x.note || "")}
+          ${area("f-recommendation", "Rekomendasi latihan", x.recommendation || "")}
+          <div class="field full"><label class="checkrow"><input id="f-published" type="checkbox" ${x.published ? "checked" : ""}> Terbitkan raport (dapat dilihat wali jika izin aktif)</label></div>`;
+      }
+      const mount = $("editor-mount");
+      if (!mount) return;
+      mount.innerHTML = `
+        <div class="panel" style="margin-top:16px;">
+          <h3 style="margin-top:0;">${raw ? "Ubah" : "Tambah"} ${title}</h3>
+          <form id="editor-form" data-type="${type}" data-record="${esc(raw?.id || "")}">
+            <div class="form-grid">${body}</div>
+            <div class="form-actions">
+              <button type="submit" class="btn">Simpan</button>
+              <button type="button" class="btn secondary" id="cancel-editor">Batal</button>
+            </div>
+          </form>
+        </div>`;
+      $("cancel-editor").onclick = () => mount.innerHTML = "";
+      $("editor-form").onsubmit = async e => {
+        e.preventDefault();
+        const t = e.currentTarget.dataset.type;
+        const old = records.find(r => r.id === e.currentTarget.dataset.record) || null;
+        let payload = {}, aid = "";
+        if (t === "achievement") {
+          payload = { year: val("f-year"), event: val("f-event"), category: val("f-category"), athlete: val("f-athlete"), rank: val("f-rank"), source: val("f-source"), label: "Terverifikasi Admin", verifiedManual: true };
+        } else if (t === "schedule") {
+          payload = { day: val("f-day"), date: val("f-date"), time: val("f-time"), location: val("f-location"), group: val("f-group"), status: "Jadwal aktif" };
+        } else if (t === "time") {
+          aid = val("f-athlete");
+          payload = { period: val("f-period"), date: val("f-date"), event: val("f-event"), distance: val("f-distance"), time: val("f-time"), location: val("f-location"), coach: val("f-coach"), note: val("f-note") };
+        } else if (t === "report") {
+          aid = val("f-athlete");
+          payload = { period: val("f-period"), summary: val("f-summary"), note: val("f-note"), recommendation: val("f-recommendation"), coach: activeCoachName, published: $("f-published").checked };
+          ["teknik", "kecepatan", "stamina", "disiplin", "kehadiran", "sikap"].forEach(k => payload[k] = val("f-" + k));
+        }
+        if (await saveRecord(t, aid, payload, e.submitter, old)) render();
+      };
+      mount.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    // Ekspor PDF langsung via doc.save()
+    function exportPdf(kind, singleReport = null) {
+      if (!window.jspdf?.jsPDF) return notify("Pustaka PDF belum siap. Periksa koneksi internet Anda.", "error");
+      const a = role === "guardian" ? currentAthlete() : athletes[0];
+      if (!a) return notify("Data atlet tidak tersedia.", "error");
+      const docPdf = new window.jspdf.jsPDF();
+      let y = 18;
+      const write = (text, size = 10, bold = false, indent = 16) => {
+        docPdf.setFontSize(size);
+        docPdf.setFont(undefined, bold ? "bold" : "normal");
+        for (const line of docPdf.splitTextToSize(String(text ?? "—"), 180 - indent + 16)) {
+          if (y > 274) { docPdf.addPage(); y = 20; }
+          docPdf.text(line, indent, y);
+          y += size * 0.52 + 1;
+        }
+      };
+      // Header Resmi BASIC
+      docPdf.setFillColor(16, 37, 71);
+      docPdf.rect(0, 0, 210, 32, "F");
+      docPdf.setTextColor(255, 255, 255);
+      docPdf.setFontSize(17); docPdf.setFont(undefined, "bold");
+      docPdf.text("BASIC · Banyumas Skating Club", 16, 14);
+      docPdf.setFontSize(10); docPdf.setFont(undefined, "normal");
+      docPdf.text("Effort, Hardwork and Champions  |  GOR Satria Purwokerto", 16, 22);
+      docPdf.setTextColor(23, 43, 73);
+      y = 44;
+
+      if (kind === "fee") {
+        const list = paymentRows(a.id);
+        if (!list.length) return notify("Belum ada riwayat pembayaran tersimpan.", "error");
+        write(`RIWAYAT PEMBAYARAN SPP`, 13, true);
+        write(`Atlet: ${a.name} | Nomor: ${a.number} | Kelompok: ${athleteGroup(a)}`);
+        write(`Total Transaksi: ${list.length} | Akumulasi: ${rupiah(list.reduce((n, x) => n + (Number(x.amount) || 0), 0))}`);
+        y += 4;
+        list.forEach((x, i) => {
+          write(`${i + 1}. Periode ${x.period} — ${fmtDate(x.date)} — ${rupiah(x.amount)} (${x.status || "Lunas"})`, 10, true);
+          write(`Metode: ${x.method || "—"} | Keterangan: ${x.note || "—"}`, 9.5, false, 22);
+          y += 2;
+        });
+        docPdf.save(`SPP_BASIC_${a.name.replace(/\s+/g, "_")}.pdf`);
+      } else {
+        const list = singleReport ? [singleReport] : reportRows(a.id);
+        if (!list.length) return notify("Belum ada raport terbit.", "error");
+        write(`LAPORAN PERKEMBANGAN (RAPORT) ATLET`, 13, true);
+        write(`Atlet: ${a.name} | Nomor: ${a.number} | Kelompok: ${athleteGroup(a)}`);
+        y += 4;
+        list.forEach((x, i) => {
+          write(`${i + 1}. Periode: ${x.period}`, 11, true);
+          ["teknik", "kecepatan", "stamina", "disiplin", "kehadiran", "sikap"].forEach(k => {
+            if (x[k]) write(`• ${k[0].toUpperCase() + k.slice(1)}: ${x[k]}`, 10, false, 20);
+          });
+          if (x.summary) write(`Ringkasan: ${x.summary}`, 10, false, 20);
+          if (x.note) write(`Catatan pelatih: ${x.note}`, 10, false, 20);
+          if (x.recommendation) write(`Rekomendasi latihan: ${x.recommendation}`, 10, false, 20);
+          y += 6;
+        });
+        y += 8;
+        if (y > 245) { docPdf.addPage(); y = 30; }
+        write("Purwokerto, " + fmtDate(today()), 10, false, 130);
+        write("Pelatih Kepala,", 10, false, 130);
+        y += 16;
+        write(activeCoachName, 11, true, 130);
+        docPdf.save(`Raport_BASIC_${a.name.replace(/\s+/g, "_")}.pdf`);
+      }
+      notify("PDF berhasil diunduh.", "good");
+    }
+
+    // Event Binding per Halaman
+    function bindPage() {
+      document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => navigate(b.dataset.go));
+      document.querySelectorAll("[data-form]").forEach(b => b.onclick = () => showEditor(b.dataset.form));
+      document.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => {
+        const [t, id] = b.dataset.edit.split(":");
+        showEditor(t, records.find(r => r.id === id));
+      });
+      document.querySelectorAll("[data-delete]").forEach(b => b.onclick = () =>
+        confirmAction("Hapus data ini secara permanen?", () => deleteRecord(records.find(r => r.id === b.dataset.delete), b))
+      );
+
+      // Galeri
+      if ($("gallery-filter")) $("gallery-filter").onchange = e => { galleryFilter = e.target.value; render(); };
+      if ($("gallery-add-toggle")) $("gallery-add-toggle").onclick = () => { $("gallery-form").hidden = !$("gallery-form").hidden; };
+      if ($("gallery-form")) $("gallery-form").onsubmit = async e => {
+        e.preventDefault();
+        const file = $("gallery-file").files?.[0];
+        if (!file || !file.type.startsWith("image/")) return notify("Pilih file gambar yang valid.", "error");
+        const src = await compressImageFile(file, 640, 0.72);
+        if (await saveRecord("gallery", "", { title: val("gallery-title"), category: val("gallery-category"), src, alt: val("gallery-title") }, e.submitter)) render();
+      };
+      document.querySelectorAll("[data-gallery-view]").forEach(b => b.onclick = () => {
+        const all = [...items("gallery"), ...galleryExamples].filter(x => galleryFilter === "semua" || x.category === galleryFilter);
+        const x = all[Number(b.dataset.galleryView)];
+        if (!x) return;
+        $("gallery-large").src = x.src;
+        $("gallery-caption").textContent = `${x.title} · ${x.description || "Dokumentasi klub BASIC"}`;
+        $("gallery-viewer").classList.add("open");
+      });
+
+      // Atlet
+      if ($("athlete-search")) $("athlete-search").oninput = e => { search = e.target.value; const pos = e.target.selectionStart; render(); $("athlete-search").focus(); $("athlete-search").setSelectionRange(pos, pos); };
+      if ($("athlete-form")) {
+        $("athlete-form").onsubmit = async e => {
+          e.preventDefault();
+          const editId = val("edit-athlete-id");
+          const id = editId || "A-" + Date.now();
+          const old = records.find(r => r.record_type === "athlete" && (r.athlete_id === id || r.id === id)) || null;
+          const payload = {
+            athlete_id: id,
+            name: val("new-athlete-name"),
+            number: val("new-athlete-number"),
+            guardianName: val("new-athlete-guardian"),
+            gender: val("new-athlete-gender"),
+            group: val("new-athlete-group"),
+            school: val("new-athlete-school"),
+            grade: val("new-athlete-grade"),
+            birthPlace: val("new-athlete-bplace"),
+            birthDate: val("new-athlete-bdate")
+          };
+          if (await saveRecord("athlete", id, payload, e.submitter, old)) render();
+        };
+        if ($("athlete-cancel-btn")) $("athlete-cancel-btn").onclick = () => render();
+      }
+      document.querySelectorAll("[data-athlete-edit]").forEach(b => b.onclick = () => {
+        const a = athletes.find(x => x.id === b.dataset.athleteEdit);
+        if (!a) return;
+        $("athlete-form-title").textContent = "Ubah Data Atlet";
+        $("edit-athlete-id").value = a.id;
+        $("new-athlete-name").value = a.name;
+        $("new-athlete-number").value = a.number;
+        $("new-athlete-guardian").value = a.guardianName;
+        $("new-athlete-gender").value = a.gender;
+        $("new-athlete-group").value = a.group;
+        $("new-athlete-school").value = a.school;
+        $("new-athlete-grade").value = a.grade;
+        $("new-athlete-bplace").value = a.birthPlace;
+        $("new-athlete-bdate").value = a.birthDate;
+        $("athlete-submit-btn").textContent = "Simpan Perubahan";
+        $("athlete-cancel-btn").hidden = false;
+        $("athlete-form").scrollIntoView({ behavior: "smooth" });
+      });
+      document.querySelectorAll("[data-athlete-delete]").forEach(b => b.onclick = () => {
+        const a = athletes.find(x => x.id === b.dataset.athleteDelete);
+        const raw = records.find(r => r.record_type === "athlete" && (r.athlete_id === a?.id || r.id === a?.id));
+        if (raw) confirmAction(`Hapus atlet ${a.name}?`, () => deleteRecord(raw, b));
+      });
+      if ($("child-profile-form")) {
+        $("child-profile-cancel").onclick = () => render();
+        $("child-profile-form").onsubmit = async e => {
+          e.preventDefault();
+          const a = currentAthlete();
+          const raw = records.find(r => r.record_type === "athlete" && (r.athlete_id === a?.id || r.id === a?.id));
+          if (!raw) return;
+          const payload = { ...parsePayload(raw.payload), school: val("child-school"), grade: val("child-grade"), birthPlace: val("child-birth-place"), birthDate: val("child-birth-date") };
+          if (await saveRecord("athlete", a.id, payload, e.submitter, raw)) render();
+        };
+      }
+
+      // Prestasi
+      if ($("ach-search")) $("ach-search").oninput = e => { search = e.target.value; const pos = e.target.selectionStart; render(); $("ach-search").focus(); $("ach-search").setSelectionRange(pos, pos); };
+      if ($("ach-filter")) $("ach-filter").onchange = e => { filter = e.target.value; render(); };
+      document.querySelectorAll("[data-verify-pub]").forEach(b => b.onclick = async () => {
+        if (await saveRecord("achievement_verify", "", { target_id: b.dataset.verifyPub }, b)) render();
+      });
+
+      // Jadwal & Waktu
+      if ($("filter-group")) $("filter-group").onchange = e => { filter = e.target.value; render(); };
+      if ($("time-filter")) $("time-filter").onchange = e => { filter = e.target.value; render(); };
+
+      // SPP
+      if ($("copy-account")) $("copy-account").onclick = async () => {
+        const acct = "682501015740538";
+        try {
+          if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(acct); }
+          else { const t = document.createElement("textarea"); t.value = acct; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); }
+          notify("Nomor rekening BRI berhasil disalin: " + acct, "good");
+        } catch {
+          notify("Gagal menyalin nomor rekening.", "error");
+        }
+      };
+      if ($("fee-config-form")) $("fee-config-form").onsubmit = async e => {
+        e.preventDefault();
+        const old = latest("fee_config", "key", "main");
+        if (await saveRecord("fee_config", "", { key: "main", amount: Number(val("fee-amount")), instruction: val("fee-instruction") }, e.submitter, old?.raw)) render();
+      };
+      document.querySelectorAll("[data-open-fee]").forEach(b => b.onclick = () => {
+        const aid = b.dataset.openFee;
+        const cur = feeFor(aid, month());
+        $("fm-athlete").value = aid;
+        $("fm-period").value = month();
+        $("fm-date").value = cur.date || today();
+        $("fm-amount").value = cur.amount || feeConfig().amount;
+        $("fm-status").value = cur.paid ? "Lunas" : "Belum bayar";
+        $("fm-method").value = cur.method || "Transfer BRI";
+        $("fm-note").value = cur.note || "";
+        $("fee-modal").classList.add("open");
+      });
+      if ($("history-athlete")) $("history-athlete").onchange = e => {
+        const id = e.target.value;
+        const list = id ? paymentRows(id) : [];
+        $("admin-payment-history").innerHTML = !id ? "Pilih atlet untuk melihat riwayat pembayaran."
+          : list.length ? table(["Tanggal", "Periode", "Nominal", "Status", "Metode", "Keterangan"], list.map(x => `<tr><td>${fmtDate(x.date)}</td><td>${esc(x.period)}</td><td>${rupiah(x.amount)}</td><td>${badge(x.status || "Lunas")}</td><td>${esc(x.method || "—")}</td><td>${esc(x.note || "—")}</td></tr>`))
+            + `<p class="small muted" style="margin-top:10px;">Total: <strong>${rupiah(list.reduce((n, x) => n + (Number(x.amount) || 0), 0))}</strong></p>`
+          : "Belum ada pembayaran tersimpan untuk atlet ini.";
+      };
+      if ($("print-fees")) $("print-fees").onclick = () => exportPdf("fee");
+
+      // Presensi & Kamera
+      if ($("session-toggle")) $("session-toggle").onclick = () => { sessionOpen = !sessionOpen; notify(sessionOpen ? "Sesi presensi dibuka." : "Sesi presensi ditutup."); render(); };
+      if ($("attendance-form")) {
+        bindCamera();
+        $("attendance-form").onsubmit = async e => {
+          e.preventDefault();
+          if (!$("photo-consent").checked) return notify("Centang persetujuan foto terlebih dahulu.", "error");
+          if (!photoDataUrl) return notify("Ambil selfie atau unggah foto terlebih dahulu.", "error");
+          const ok = await saveRecord("attendance", val("att-athlete"), {
+            date: val("att-date"), time: val("att-time"), status: val("att-status"), photo: photoDataUrl
+          }, e.submitter);
+          if (ok) { photoDataUrl = ""; stopCamera(); render(); }
+        };
+      }
+      document.querySelectorAll("[data-view-selfie]").forEach(b => b.onclick = () => {
+        const rec = items("attendance").find(x => x.raw.id === b.dataset.viewSelfie);
+        if (!rec?.photo) return;
+        $("gallery-large").src = rec.photo;
+        $("gallery-caption").textContent = `${athletes.find(a => a.id === rec.athlete_id)?.name || "Atlet"} · ${fmtDate(rec.date)} ${rec.time} (${rec.status})`;
+        $("gallery-viewer").classList.add("open");
+      });
+
+      // Visi & Misi
+      if ($("vision-form")) $("vision-form").onsubmit = async e => {
+        e.preventDefault();
+        const status = e.submitter?.name === "sent" ? "Terkirim" : "Draft";
+        const old = items("vision").filter(x => x.athlete_id === guardianId).at(-1);
+        if (await saveRecord("vision", guardianId, {
+          vision: val("vision-text"), mission: val("mission-text"), hope: val("hope-text"),
+          support: val("support-text"), note: val("coach-note"), status
+        }, e.submitter, old?.raw)) render();
+      };
+
+      // Raport PDF
+      document.querySelectorAll("[data-pdf-report]").forEach(b => b.onclick = () => {
+        const rep = items("report").find(x => x.raw.id === b.dataset.pdfReport);
+        if (rep) exportPdf("report", rep);
+      });
+      if ($("print-all-reports")) $("print-all-reports").onclick = () => exportPdf("report");
+
+      // Pengaturan
+      if ($("club-form")) $("club-form").onsubmit = async e => {
+        e.preventDefault();
+        const old = latest("club", "key", "identity");
+        const payload = { ...club, key: "identity", profile: val("club-profile"), contact: val("club-contact"), whatsapp: val("club-whatsapp"), location: val("club-location"), rules: val("club-rules") };
+        if (await saveRecord("club", "", payload, e.submitter, old?.raw)) render();
+      };
+      if ($("board-form")) {
+        $("board-form").onsubmit = async e => {
+          e.preventDefault();
+          const recId = val("board-record");
+          const old = recId ? records.find(r => r.id === recId) : null;
+          const payload = { position: val("board-position"), name: val("board-name"), order: old ? parsePayload(old.payload).order : orderedBoard().length };
+          if (await saveRecord("board", "", payload, e.submitter, old)) render();
+        };
+        if ($("board-cancel")) $("board-cancel").onclick = () => { $("board-form").reset(); $("board-record").value = ""; $("board-submit").textContent = "Tambah Pengurus"; $("board-cancel").hidden = true; };
+        document.querySelectorAll("[data-board-edit]").forEach(b => b.onclick = () => {
+          const raw = records.find(r => r.id === b.dataset.boardEdit);
+          if (!raw) return;
+          const d = parsePayload(raw.payload);
+          $("board-record").value = raw.id;
+          $("board-position").value = d.position || "";
+          $("board-name").value = d.name || "";
+          $("board-submit").textContent = "Simpan Perubahan";
+          $("board-cancel").hidden = false;
+        });
+        document.querySelectorAll("[data-board-delete]").forEach(b => b.onclick = () => {
+          const raw = records.find(r => r.id === b.dataset.boardDelete);
+          if (raw) confirmAction("Hapus pengurus ini?", () => deleteRecord(raw, b));
+        });
+        document.querySelectorAll("[data-board-move]").forEach(b => b.onclick = async () => {
+          const list = orderedBoard();
+          const i = list.findIndex(x => x.raw.id === b.dataset.boardMove);
+          const j = i + Number(b.dataset.dir);
+          if (i < 0 || j < 0 || j >= list.length) return;
+          const [moved] = list.splice(i, 1);
+          list.splice(j, 0, moved);
+          for (let idx = 0; idx < list.length; idx++) {
+            await saveRecord("board", "", { ...parsePayload(list[idx].raw.payload), order: idx }, null, list[idx].raw);
+          }
+          render();
+        });
+      }
+      if ($("coach-form")) $("coach-form").onsubmit = async e => {
+        e.preventDefault();
+        if (await saveRecord("coach", "", { name: val("coach-name") }, e.submitter)) render();
+      };
+      if ($("logo-upload")) $("logo-upload").onchange = async e => {
+        const f = e.target.files?.[0];
+        if (!f || !f.type.startsWith("image/")) return notify("Pilih berkas gambar.", "error");
+        const dataUrl = await compressImageFile(f, 240, 0.85);
+        const old = latest("club", "key", "identity");
+        if (await saveRecord("club", "", { ...club, key: "identity", logo: dataUrl }, null, old?.raw)) render();
+      };
+      if ($("logo-reset")) $("logo-reset").onclick = async () => {
+        const old = latest("club", "key", "identity");
+        if (await saveRecord("club", "", { ...club, key: "identity", logo: "" }, null, old?.raw)) render();
+      };
+      if ($("save-access")) $("save-access").onclick = async e => {
+        const old = latest("club", "key", "identity");
+        if (await saveRecord("club", "", { ...club, key: "identity", reportAccess: $("report-access").checked }, e.currentTarget, old?.raw)) render();
+      };
+      if ($("admin-access-form")) $("admin-access-form").onsubmit = async e => {
+        e.preventDefault();
+        const old = latest("club", "key", "identity");
+        if (await saveRecord("club", "", { ...club, key: "identity", adminName: val("cfg-admin-name") || "Rizal", adminPin: val("cfg-admin-pin") }, e.submitter, old?.raw)) render();
+      };
+      if ($("backup-json")) $("backup-json").onclick = () => {
+        const blob = new Blob([JSON.stringify({ app: "BASIC Portal Klub", exportedAt: new Date().toISOString(), records }, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `BACKUP_BASIC_${today()}.json`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        notify("File backup berhasil diunduh.", "good");
+      };
+      if ($("restore-json")) $("restore-json").onchange = async e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const parsed = JSON.parse(await file.text());
+          const list = Array.isArray(parsed) ? parsed : parsed.records;
+          if (!Array.isArray(list)) throw new Error("Format tidak valid");
+          confirmAction(`Impor ${list.length} catatan dari backup? Data saat ini akan digabung/diperbarui.`, async () => {
+            for (const row of list) {
+              if (row.record_type && row.payload !== undefined) {
+                await saveRecord(row.record_type, row.athlete_id || "", parsePayload(row.payload), null, row);
+              }
+            }
+            render();
+          });
+        } catch {
+          notify("File backup JSON tidak valid.", "error");
+        }
+      };
+      if ($("delete-all")) $("delete-all").onclick = () => {
+        confirmAction("Hapus seluruh data klub? Pastikan Anda sudah mengunduh backup terlebih dahulu.", async () => {
+          records = [];
+          persistLocal();
+          syncDerivedState();
+          await syncToGDrive();
+          notify("Seluruh data berhasil dihapus.", "good");
+          render();
+        });
+      };
+    }
+
+    // Modal Pembayaran SPP Submit
+    $("fm-cancel").onclick = () => $("fee-modal").classList.remove("open");
+    $("fee-modal-form").onsubmit = async e => {
+      e.preventDefault();
+      const aid = val("fm-athlete");
+      const period = val("fm-period");
+      const status = val("fm-status");
+      const old = items("fee").find(x => x.athlete_id === aid && x.period === period)?.raw || null;
+      const ok = await saveRecord("fee", aid, {
+        athlete_id: aid, period, date: val("fm-date"), amount: Number(val("fm-amount")),
+        status, paid: status === "Lunas", method: val("fm-method"), note: val("fm-note")
+      }, e.submitter, old);
+      if (ok) { $("fee-modal").classList.remove("open"); render(); }
+    };
+
+    // Kamera Selfie
+    function stopCamera() {
+      if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; }
+    }
+    function bindCamera() {
+      $("start-camera").onclick = async () => {
+        if (!$("photo-consent").checked) return notify("Centang persetujuan foto terlebih dahulu.", "error");
+        try {
+          cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+          $("camera-video").srcObject = cameraStream;
+          $("camera-video").style.display = "block";
+          $("capture-photo").style.display = "inline-flex";
+        } catch {
+          notify("Kamera tidak dapat diakses. Gunakan tombol unggah foto.", "error");
+        }
+      };
+      $("capture-photo").onclick = () => {
+        const v = $("camera-video");
+        if (!v.videoWidth) return;
+        const c = document.createElement("canvas");
+        c.width = 320; c.height = Math.round(v.videoHeight * 320 / v.videoWidth);
+        c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
+        photoDataUrl = c.toDataURL("image/jpeg", 0.65);
+        $("photo-preview").src = photoDataUrl;
+        $("photo-preview").style.display = "block";
+        stopCamera(); v.style.display = "none"; $("capture-photo").style.display = "none";
+      };
+      $("photo-upload").onchange = async e => {
+        const f = e.target.files?.[0];
+        if (!f || !f.type.startsWith("image/")) return;
+        photoDataUrl = await compressImageFile(f, 320, 0.65);
+        $("photo-preview").src = photoDataUrl;
+        $("photo-preview").style.display = "block";
+      };
+    }
+
+    // Lightbox Close
+    $("gallery-close").onclick = () => $("gallery-viewer").classList.remove("open");
+    $("gallery-viewer").onclick = e => { if (e.target === $("gallery-viewer")) $("gallery-close").click(); };
+    document.addEventListener("keydown", e => { if (e.key === "Escape") { $("gallery-viewer").classList.remove("open"); $("fee-modal").classList.remove("open"); } });
+
+    // Login / Akses
+    function updateGuardianChoices() {
+      const sel = $("guardian-access-name");
+      if (!sel) return;
+      const prev = sel.value;
+      const eligible = athletes.filter(a => a.guardianName?.trim());
+      sel.innerHTML = `<option value="">Pilih nama atlet terdaftar</option>` +
+        eligible.map(a => `<option value="${esc(a.id)}">${esc(a.name)} · ${esc(athleteGroup(a))}</option>`).join("");
+      if (eligible.some(a => a.id === prev)) sel.value = prev;
+      sel.disabled = !eligible.length;
+      const btn = $("guardian-entry-form").querySelector('[type="submit"]');
+      if (btn) btn.disabled = !eligible.length;
+      $("guardian-entry-error").textContent = !ready ? "Memuat data atlet…" : !eligible.length ? "Belum ada atlet terdaftar. Hubungi admin klub." : "";
+    }
+
+    function showEntryForm(which) {
+      $("entry-choices").hidden = !!which;
+      $("admin-entry-form").hidden = which !== "admin";
+      $("guardian-entry-form").hidden = which !== "guardian";
+      $("admin-entry-error").textContent = "";
+      $("guardian-entry-error").textContent = "";
+      if (which === "guardian") updateGuardianChoices();
+    }
+
+    function exitPortal() {
+      accessGranted = false; adminVerified = false; guardianId = null; guardianPersonName = "";
+      role = "admin"; page = "home"; photoDataUrl = ""; stopCamera();
+      $("portal-app").hidden = true;
+      $("entry-screen").hidden = false;
+      showEntryForm(null);
+    }
+
+    function openPortal(which, id = null) {
+      role = which; guardianId = which === "guardian" ? id : null; adminVerified = which === "admin";
+      accessGranted = true; page = "home";
+      $("role-switch").value = "admin";
+      $("entry-screen").hidden = true;
+      $("portal-app").hidden = false;
+      render();
+    }
+
+    $("admin-entry").onclick = () => showEntryForm("admin");
+    $("guardian-entry").onclick = () => showEntryForm("guardian");
+    document.querySelectorAll("[data-entry-back]").forEach(b => b.onclick = () => showEntryForm(null));
+    $("admin-entry-form").onsubmit = e => {
+      e.preventDefault();
+      const inputName = val("admin-access-name");
+      const expected = club.adminName || "Rizal";
+      if (inputName.toLocaleLowerCase("id-ID") !== expected.toLocaleLowerCase("id-ID")) {
+        $("admin-entry-error").textContent = "Nama admin tidak sesuai.";
+        return;
+      }
+      if (club.adminPin && val("admin-access-pin") !== club.adminPin) {
+        $("admin-entry-error").textContent = "PIN admin tidak sesuai.";
+        return;
+      }
+      openPortal("admin");
+    };
+    $("guardian-entry-form").onsubmit = e => {
+      e.preventDefault();
+      const a = athletes.find(x => x.id === val("guardian-access-name"));
+      const gName = val("guardian-person-name");
+      if (!a || !gName || a.guardianName.trim().toLocaleLowerCase("id-ID") !== gName.toLocaleLowerCase("id-ID")) {
+        $("guardian-entry-error").textContent = "Akses ditolak. Nama lengkap orang tua/wali tidak cocok dengan data anak terpilih.";
+        return;
+      }
+      guardianPersonName = a.guardianName.trim();
+      openPortal("guardian", a.id);
+    };
+    $("back-to-entry").onclick = exitPortal;
+    $("role-switch").onchange = e => {
+      if (!adminVerified) return exitPortal();
+      role = e.target.value; page = "home"; search = ""; filter = "all"; stopCamera(); render();
+    };
+
+    renderLogos();
+    lucide.createIcons();
+    exitPortal();
+    initData();
+  </script>
+</body>
+</html>
